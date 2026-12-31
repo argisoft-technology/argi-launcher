@@ -1,6 +1,7 @@
 name: Compilar APK
 
-# Compila el lanzador en cada push a main y deja el APK sin firmar como artefacto.
+# Compila el lanzador en cada push a main y deja el APK sin firmar y ya alineado
+# con zipalign, listo para entrar en ArgiFirma sin pasos intermedios.
 # No firma nada: la firma la hace Raúl en su equipo con su llave, que no está aquí.
 
 on:
@@ -11,9 +12,12 @@ on:
 permissions:
   contents: read
 
+env:
+  BUILD_TOOLS: "36.0.0"
+
 jobs:
   compilar:
-    name: APK sin firmar
+    name: APK sin firmar y alineado
     runs-on: ubuntu-latest
 
     steps:
@@ -41,26 +45,34 @@ jobs:
       - name: Compilar el APK de release sin firmar
         run: ./gradlew --no-daemon assembleRelease
 
-      - name: Poner nombre con versión y número de compilación
+      - name: Alinear con zipalign y poner nombre con versión y compilación
         id: nombre
         run: |
+          set -e
           VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
           if [ -z "$VERSION" ]; then
             echo "No se pudo leer versionName de app/build.gradle.kts" >&2
             exit 1
           fi
           NOMBRE="ArgiLauncher-${VERSION}-b${GITHUB_RUN_NUMBER}-unsigned.apk"
-          mv app/build/outputs/apk/release/app-release-unsigned.apk "$NOMBRE"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign" -P 16 -f 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk "$NOMBRE"
           echo "archivo=$NOMBRE" >> "$GITHUB_OUTPUT"
-          ls -l "$NOMBRE"
 
-      - name: Comprobar que el APK no está firmado
+      - name: Comprobar alineación, arquitecturas y ausencia de firma
         run: |
+          set -e
           APK="${{ steps.nombre.outputs.archivo }}"
-          FIRMADOR="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-          if [ ! -x "$FIRMADOR" ]; then
-            FIRMADOR="$(command -v apksigner)"
-          fi
+
+          echo "=== zipalign ==="
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$APK" | tail -3
+
+          echo "=== arquitecturas con código nativo ==="
+          unzip -l "$APK" | awk '{print $4}' | grep '^lib/' | cut -d/ -f2 | sort -u
+
+          echo "=== firma ==="
+          FIRMADOR="$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
+          [ -x "$FIRMADOR" ] || FIRMADOR="$(command -v apksigner)"
           if [ -z "$FIRMADOR" ]; then
             echo "No se encontró apksigner" >&2
             exit 1
@@ -70,6 +82,10 @@ jobs:
             exit 1
           fi
           echo "Sin firma, como debe ser."
+
+          echo "=== tamaño ==="
+          ls -l "$APK"
+          du -h "$APK"
 
       - name: Guardar el APK
         uses: actions/upload-artifact@v4
