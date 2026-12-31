@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Para descargar las apps de la suite desde sus direcciones publicas. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -96,5 +97,22 @@
              deja los APK de la suite que ha descargado y comprobado. -->
 
 
-    </application>
+    
+    <!-- Fuera el receptor de perfiles de androidx: se declara protegido con
+         android.permission.DUMP, un permiso de nivel privilegiado que no pinta nada en una app de
+         consumo, y ademas queda exportado. Solo servia para que adb instalara perfiles de
+         arranque; sin el, la app arranca igual. -->
+    <receiver
+        android:name="androidx.profileinstaller.ProfileInstallReceiver"
+        tools:node="remove" />
+
+    <provider
+        android:name="androidx.startup.InitializationProvider"
+        android:authorities="${applicationId}.androidx-startup"
+        tools:node="merge">
+        <meta-data
+            android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+            tools:node="remove" />
+    </provider>
+</application>
 </manifest>
