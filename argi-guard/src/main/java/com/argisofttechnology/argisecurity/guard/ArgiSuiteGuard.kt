@@ -85,12 +85,46 @@ object ArgiSuiteGuard {
      */
     const val RESPETAR_ALARMA: Boolean = true
 
+    /**
+     * Aviso de demo en la propia app. Encendido: mientras la suite este en prueba, cada satelite
+     * lo dice en pantalla y en voz alta. Se puede apagar aqui, en una linea, para una app que
+     * prefiera ponerlo por su cuenta con [demoText]. Para quitar el aviso solo en una pantalla
+     * concreta, [avisoDemoEnPantalla].
+     */
+    const val MOSTRAR_AVISO_DEMO: Boolean = true
+
+    /** Pantallas donde la app ha pedido que no salga el aviso. */
+    private val sinAvisoDemo = java.util.WeakHashMap<Activity, Boolean>()
+
+    /**
+     * Quita el aviso de demo en esta pantalla concreta, o lo vuelve a poner.
+     *
+     * Es para la pantalla que manda por encima de todo: la alarma que esta sonando. Ahi la franja
+     * sobra y no se pinta; en el resto de pantallas de la misma app sigue saliendo.
+     *
+     * Mientras haya una alarma en marcha ([alarmaEnMarcha]) el aviso tampoco sale, sin que la app
+     * tenga que decir nada: en ese momento manda la alarma.
+     *
+     * Se llama una vez, en el onCreate de esa pantalla:
+     *     ArgiSuiteGuard.avisoDemoEnPantalla(this, false)
+     */
+    fun avisoDemoEnPantalla(activity: Activity, mostrar: Boolean) {
+        if (mostrar) sinAvisoDemo.remove(activity) else sinAvisoDemo[activity] = true
+        if (!mostrar) ArgiDemoNotice.hide(activity)
+    }
+
     private var alarmaEnCurso = false
 
     /** Argi Alarm avisa de que hay una alarma sonando o a punto de sonar. */
     fun alarmaEnMarcha(enMarcha: Boolean) {
         alarmaEnCurso = enMarcha
     }
+
+    /** Lo que se espera entre reintento y reintento del primer arranque. */
+    private const val ESPERA_REINTENTO_MS = 2_000L
+
+    /** Cuantos reintentos se llevan hechos desde el ultimo "no se puede" sin nada guardado. */
+    private var reintentosPrimerArranque = 0
 
     private val handler = Handler(Looper.getMainLooper())
     private var vigilando = false
@@ -100,15 +134,28 @@ object ArgiSuiteGuard {
         override fun run() {
             val ctx = actividad?.get() ?: return
             val result = check(ctx)
+            aplicarAvisoDemo(ctx, result)
             if (!result.allowed) {
                 if (RESPETAR_ALARMA && alarmaEnCurso) {
                     // La alarma manda. Se vuelve a mirar en un rato, cuando ya haya sonado.
                     handler.postDelayed(this, 15_000L)
                     return
                 }
+                // Primer arranque de una satelite recien instalada: si no hay nada guardado y el
+                // lanzador no contesta, se reintenta un par de veces antes de bloquear.
+                val sinCache = GuardCache.load(ctx) == null
+                if (GuardPolicy.reintentarAntesDeBloquear(
+                        hayCache = !sinCache,
+                        inalcanzable = result.state == State.UNREACHABLE,
+                        intentos = reintentosPrimerArranque)) {
+                    reintentosPrimerArranque++
+                    handler.postDelayed(this, ESPERA_REINTENTO_MS)
+                    return
+                }
                 bloquear(ctx, result)
                 return
             }
+            reintentosPrimerArranque = 0
             // Con la prueba corriendo, la siguiente mirada cae justo en el momento en que se
             // acaba (como mucho un minuto despues), asi que el bloqueo sale en el acto.
             val espera = if (result.state == State.TRIAL || result.state == State.GRACE) {
@@ -171,6 +218,65 @@ object ArgiSuiteGuard {
         certHash = certificateSha256(app, app.packageName).orEmpty()
         NativeGuard.nativeInit(androidId, certHash)
         initialized = true
+    }
+
+    /**
+     * Texto corto del aviso de demo, o null si la app no esta en demo (licencia activa).
+     * Es el que va en la franja: "DEMO · quedan 3 dias".
+     */
+    fun demoText(context: Context, result: Result): String? {
+        val duracion = duracion(context, result) ?: return null
+        return context.getString(R.string.argi_demo_strip, duracion)
+    }
+
+    /**
+     * El texto entero, el que se oye: dice que es una demo, cuanto queda y que el aviso
+     * desaparece al activar la licencia.
+     */
+    fun demoLabel(context: Context, result: Result): String? {
+        val duracion = duracion(context, result) ?: return null
+        return context.getString(R.string.argi_demo_label, duracion)
+    }
+
+    private fun duracion(context: Context, result: Result): String? {
+        if (result.state != State.TRIAL && result.state != State.GRACE) return null
+        val partes = DemoTime.parts(result.remainingMs)
+        return when (partes.unit) {
+            DemoTime.Unit.DAYS -> context.resources.getQuantityString(
+                R.plurals.argi_demo_days, partes.value.toInt(), partes.value.toInt())
+            DemoTime.Unit.HOURS -> context.resources.getQuantityString(
+                R.plurals.argi_demo_hours, partes.value.toInt(), partes.value.toInt())
+            DemoTime.Unit.MINUTES -> context.resources.getQuantityString(
+                R.plurals.argi_demo_minutes, partes.value.toInt(), partes.value.toInt())
+        }
+    }
+
+    private var actividadAnunciada: WeakReference<Activity>? = null
+
+    /**
+     * Pinta o quita la franja, y la anuncia una vez por pantalla. Se llama en cada mirada del
+     * guardian, asi que el tiempo que queda se refresca y no se queda congelado en pantalla.
+     */
+    private fun aplicarAvisoDemo(activity: Activity, result: Result) {
+        if (!MOSTRAR_AVISO_DEMO) return
+        // La alarma manda: mientras esta sonando no se pinta nada, y la pantalla que lo pide
+        // tampoco.
+        if (alarmaEnCurso || sinAvisoDemo[activity] == true) {
+            ArgiDemoNotice.hide(activity)
+            return
+        }
+        val corto = demoText(activity, result)
+        val largo = demoLabel(activity, result)
+        if (corto == null || largo == null) {
+            ArgiDemoNotice.hide(activity)
+            return
+        }
+        ArgiDemoNotice.show(activity, corto, largo)
+        if (actividadAnunciada?.get() !== activity) {
+            actividadAnunciada = WeakReference(activity)
+            val vista = activity.window?.decorView ?: return
+            vista.postDelayed({ vista.announceForAccessibility(largo) }, 500L)
+        }
     }
 
     fun check(context: Context): Result {

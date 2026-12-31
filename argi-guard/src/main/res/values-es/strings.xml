@@ -21,4 +21,20 @@
         <item quantity="one">%d minuto</item>
         <item quantity="other">%d minutos</item>
     </plurals>
+    <!-- Aviso de demo. Va en una franja de una linea, arriba, y se oye entero al abrir la
+         pantalla. Sin verbo: asi vale igual para 1 dia que para 3 dias. -->
+    <string name="argi_demo_strip">DEMO · %1$s de prueba</string>
+    <string name="argi_demo_label">Versión de demostración de Argi Suite, con %1$s de prueba. Al activar la licencia, este aviso desaparece en todas las apps.</string>
+    <plurals name="argi_demo_days">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <plurals name="argi_demo_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="argi_demo_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
 </resources>

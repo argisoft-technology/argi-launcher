@@ -39,6 +39,7 @@ open class BaseActivity : Activity() {
                 return
             }
             val status = LicenseManager.status(this@BaseActivity)
+            if (::root.isInitialized) FranjaDemo.aplicar(this@BaseActivity, root, status)
             if (status.blocksHome) {
                 if (this@BaseActivity is MainActivity) {
                     (this@BaseActivity as MainActivity).mostrarBloqueoSiHaceFalta()
@@ -82,6 +83,8 @@ open class BaseActivity : Activity() {
         if (::root.isInitialized) {
             root.removeCallbacks(vigilante)
             root.postDelayed(vigilante, 60_000L)
+            // La franja de demo se pinta al entrar y se refresca con cada vuelta del vigilante.
+            FranjaDemo.aplicar(this, root, LicenseManager.status(this))
         }
     }
 

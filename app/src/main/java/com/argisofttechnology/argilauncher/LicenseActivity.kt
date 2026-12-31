@@ -93,7 +93,11 @@ class LicenseActivity : BaseActivity() {
         content.addView(statusView)
 
         if (status.isActive) {
-            content.addView(makeBody(getString(R.string.license_thanks), palette))
+            // Agradecimiento, la linea del telefono perdido y volver: en ese orden, que es el que
+            // se oye.
+            LicenseText.activeLines(this).forEach { linea ->
+                content.addView(makeBody(linea, palette))
+            }
             content.addView(makeButton(getString(R.string.back), palette) { finish() }, fullWidth())
             return
         }

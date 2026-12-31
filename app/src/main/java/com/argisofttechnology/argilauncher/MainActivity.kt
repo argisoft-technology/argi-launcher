@@ -32,6 +32,12 @@ class MainActivity : BaseActivity() {
     private lateinit var licenseCard: LinearLayout
     private lateinit var licenseNotice: TextView
     private lateinit var suiteCard: LinearLayout
+
+    /** La tarjeta de actualizar la suite: solo con licencia definitiva. */
+    private lateinit var updateCard: LinearLayout
+
+    /** Para no lanzar dos comprobaciones a la vez. */
+    private var comprobando = false
     private var bloqueoMostrado = false
 
     private var pages: MutableList<HomePage> = mutableListOf()
@@ -80,6 +86,9 @@ class MainActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Si se habia empezado a actualizar la suite, se mira como quedo lo ultimo que se mando
+        // al instalador: al volver del instalador es cuando se sabe si esa app quedo instalada.
+        if (Prefs.setupDone) retomarCola()
         if (!Prefs.setupDone) return
         if (!::adapter.isInitialized) {
             buildUi()
@@ -87,6 +96,13 @@ class MainActivity : BaseActivity() {
         }
         if (builtSignature != Prefs.styleSignature()) {
             reloadPalette()
+            buildUi()
+            return
+        }
+        // Si se activo la licencia desde la pantalla de bloqueo, al volver el inicio tiene que
+        // volver a ser el inicio y no quedarse en la pantalla de bloqueo.
+        if (bloqueoMostrado && !LicenseManager.status(this).blocksHome) {
+            bloqueoMostrado = false
             buildUi()
             return
         }
@@ -237,6 +253,15 @@ class MainActivity : BaseActivity() {
         }
         root.addView(suiteCard)
         updateSuiteCard()
+
+        // Actualizar la suite entera. Solo se ve con licencia definitiva.
+        updateCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16f), dp(0f), dp(16f), dp(8f))
+            visibility = View.GONE
+        }
+        root.addView(updateCard)
+        updateUpdateCard()
 
         refresh()
         updateRoleCard()
@@ -556,8 +581,9 @@ class MainActivity : BaseActivity() {
     }
 
     /**
-     * La seccion de las apps de la suite: solo las que faltan, con su nombre, lo que hacen y el
-     * boton de descarga. Si no falta ninguna, la tarjeta entera desaparece.
+     * La seccion de las apps de la suite: solo las que faltan, con su nombre, lo que hacen, su
+     * version y el boton para descargarlas e instalarlas. Si no falta ninguna, la tarjeta entera
+     * desaparece.
      */
     private fun updateSuiteCard() {
         if (!::suiteCard.isInitialized) return
@@ -570,11 +596,12 @@ class MainActivity : BaseActivity() {
         suiteCard.visibility = View.VISIBLE
         suiteCard.addView(makeSectionTitle(getString(R.string.section_suite), palette))
         suiteCard.addView(makeBody(getString(R.string.suite_explain), palette))
+        val puedeInstalar = SuiteInstaller.puedeInstalar(this)
         faltan.forEach { app ->
-            val texto = if (app.url.isEmpty()) {
-                getString(R.string.suite_item_soon, app.name, app.what)
-            } else {
+            val texto = if (app.ready) {
                 getString(R.string.suite_item, app.name, app.what)
+            } else {
+                getString(R.string.suite_item_soon, app.name, app.what)
             }
             suiteCard.addView(
                 makeBody(texto, palette).apply {
@@ -583,24 +610,223 @@ class MainActivity : BaseActivity() {
                     setPadding(0, dp(8f), 0, dp(4f))
                 }
             )
-            if (app.url.isEmpty()) return@forEach
+            if (app.version.isNotEmpty()) {
+                suiteCard.addView(makeBody(getString(R.string.suite_version, app.version), palette))
+            }
+            if (!app.ready) return@forEach
+            if (!puedeInstalar) {
+                suiteCard.addView(
+                    makeButton(getString(R.string.suite_install_open_settings), palette) {
+                        abrirPermisoDeInstalacion()
+                    }
+                )
+                return@forEach
+            }
             suiteCard.addView(
                 makeButton(getString(R.string.suite_download, app.name), palette) {
-                    openDownload(app.url, app.name)
+                    descargarEInstalar(app)
                 }
             )
         }
     }
 
-    /** Abre el navegador del telefono. La app no se conecta a nada. */
-    private fun openDownload(url: String, name: String) {
-        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    /** Lleva a la pantalla del permiso de instalar apps, la de este mismo lanzador. */
+    private fun abrirPermisoDeInstalacion() {
+        if (!SuiteInstaller.abrirAjustesDeInstalacion(this)) {
+            announce(getString(R.string.suite_install_settings_missing))
         }
-        try {
-            startActivity(intent)
-        } catch (e: android.content.ActivityNotFoundException) {
-            announce(getString(R.string.suite_no_browser, name))
+    }
+
+    /**
+     * Descarga la app, la comprueba y abre el instalador. Todo se dice en voz alta: el progreso
+     * sin pasarse, y al final lo que ha pasado, tanto si va bien como si no.
+     */
+    private fun descargarEInstalar(app: SuiteApps.App) {
+        announce(getString(R.string.suite_downloading, app.name))
+        SuiteInstaller.descargarEInstalar(
+            this,
+            app,
+            onProgreso = { progreso ->
+                if (progreso in 1..99 && progreso % 25 == 0) {
+                    announce(getString(R.string.suite_download_progress, app.name, progreso))
+                }
+            },
+            onFin = { resultado ->
+                when (resultado) {
+                    is SuiteInstaller.Resultado.Instalando ->
+                        announce(getString(R.string.suite_download_done, app.name))
+
+                    is SuiteInstaller.Resultado.Error -> {
+                        when (resultado.fallo) {
+                            SuiteInstaller.Fallo.SHA ->
+                                announce(getString(R.string.suite_download_sha, app.name))
+
+                            SuiteInstaller.Fallo.SIN_PERMISO -> {
+                                announce(getString(R.string.suite_install_no_permission))
+                                abrirPermisoDeInstalacion()
+                            }
+
+                            SuiteInstaller.Fallo.INSTALADOR ->
+                                announce(getString(R.string.suite_install_no_installer))
+
+                            else ->
+                                announce(getString(R.string.suite_download_failed, app.name))
+                        }
+                        // La seccion se vuelve a dibujar: si ya se instalo, desaparece sola.
+                        updateSuiteCard()
+                    }
+                }
+            }
+        )
+    }
+
+    /**
+     * La tarjeta de actualizar. Solo aparece con licencia definitiva: en demo, en prueba o en el
+     * margen no se ofrece, porque quien esta probando no tiene que actualizar nada.
+     */
+    private fun updateUpdateCard() {
+        if (!::updateCard.isInitialized) return
+        updateCard.removeAllViews()
+        if (LicenseManager.status(this).state != LicenseManager.State.ACTIVE) {
+            updateCard.visibility = View.GONE
+            return
         }
+        updateCard.visibility = View.VISIBLE
+        updateCard.addView(makeSectionTitle(getString(R.string.section_update), palette))
+        updateCard.addView(makeBody(getString(R.string.update_explain), palette))
+        updateCard.addView(
+            makeButton(getString(R.string.update_button), palette) { comprobarYActualizar() }
+        )
+    }
+
+    /**
+     * Mira que hay publicado y, si hay algo atrasado, empieza la cola.
+     *
+     * La lectura va fuera del hilo principal. Si no se puede leer y no hay copia guardada, se
+     * dice que no se pudo comprobar: nunca se afirma que todo esta al dia sin saberlo.
+     */
+    private fun comprobarYActualizar() {
+        if (comprobando) return
+        comprobando = true
+        announce(getString(R.string.update_checking))
+        Thread {
+            val estado = SuiteUpdates.leer(this)
+            val atrasadas = SuiteUpdates.atrasadas(this, estado)
+            val lanzador = SuiteUpdates.lanzadorAtrasado(this, estado)
+            runOnUiThread {
+                comprobando = false
+                when (estado) {
+                    is SuiteUpdates.Estado.SinDatos,
+                    is SuiteUpdates.Estado.Ilegible -> {
+                        announce(getString(R.string.update_unknown))
+                        return@runOnUiThread
+                    }
+                    is SuiteUpdates.Estado.Ok -> {
+                        if (estado.deCopia) announce(getString(R.string.update_cached))
+                    }
+                }
+                if (atrasadas.isEmpty() && lanzador == null) {
+                    announce(getString(R.string.update_none))
+                    return@runOnUiThread
+                }
+                SuiteUpdateQueue.empezar(this, atrasadas.map { it.remoto }, lanzador)
+                instalarSiguienteDeLaCola()
+            }
+        }.start()
+    }
+
+    /**
+     * Instala el siguiente de la cola. El lanzador va el ultimo y se avisa de que la app se va a
+     * cerrar, porque al instalarse a si mismo el telefono la mata.
+     */
+    private fun instalarSiguienteDeLaCola() {
+        val revision = SuiteUpdateQueue.revisar(this)
+        if (revision.paso == SuiteUpdateQueue.Paso.NADA) {
+            SuiteUpdateQueue.terminar(this)
+            announce(getString(R.string.update_done))
+            updateSuiteCard()
+            return
+        }
+        val item = revision.item ?: return
+        if (!SuiteInstaller.puedeInstalar(this)) {
+            announce(getString(R.string.suite_install_no_permission))
+            abrirPermisoDeInstalacion()
+            return
+        }
+        val nombre = nombreDe(item)
+        if (item.esLanzador) {
+            announce(getString(R.string.update_launcher_last))
+        } else {
+            val (van, total) = SuiteUpdateQueue.cuenta(this)
+            announce(getString(R.string.update_progress, nombre, van, total))
+        }
+        val app = SuiteApps.App(
+            id = item.id,
+            name = nombre,
+            what = "",
+            packageName = item.paquete,
+            version = item.version,
+            url = item.url,
+            sha256 = item.sha256
+        )
+        SuiteInstaller.descargarEInstalar(
+            this,
+            app,
+            onProgreso = { progreso ->
+                if (progreso in 1..99 && progreso % 25 == 0) {
+                    announce(getString(R.string.suite_download_progress, nombre, progreso))
+                }
+            },
+            onFin = { resultado ->
+                when (resultado) {
+                    is SuiteInstaller.Resultado.Instalando -> SuiteUpdateQueue.marcarLanzado(this)
+                    is SuiteInstaller.Resultado.Error -> {
+                        when (resultado.fallo) {
+                            SuiteInstaller.Fallo.SHA ->
+                                announce(getString(R.string.suite_download_sha, nombre))
+
+                            SuiteInstaller.Fallo.SIN_PERMISO -> {
+                                announce(getString(R.string.suite_install_no_permission))
+                                abrirPermisoDeInstalacion()
+                            }
+
+                            SuiteInstaller.Fallo.INSTALADOR ->
+                                announce(getString(R.string.suite_install_no_installer))
+
+                            else -> announce(getString(R.string.suite_download_failed, nombre))
+                        }
+                        SuiteUpdateQueue.terminar(this)
+                    }
+                }
+            }
+        )
+    }
+
+    /**
+     * Al volver a la app se mira como quedo lo que se habia mandado al instalador: si esa app ya
+     * quedo instalada se sigue con la siguiente, y si no, se dice y se deja la cola.
+     */
+    private fun retomarCola() {
+        val revision = SuiteUpdateQueue.revisar(this)
+        when (revision.paso) {
+            SuiteUpdateQueue.Paso.NADA -> return
+            SuiteUpdateQueue.Paso.ESPERANDO -> {
+                val item = revision.item ?: return
+                if (revision.instalada) {
+                    SuiteUpdateQueue.avanzar(this)
+                    instalarSiguienteDeLaCola()
+                } else {
+                    announce(getString(R.string.update_cancelled, nombreDe(item)))
+                    SuiteUpdateQueue.terminar(this)
+                }
+            }
+            SuiteUpdateQueue.Paso.SIGUIENTE -> instalarSiguienteDeLaCola()
+        }
+    }
+
+    /** El nombre de la app tal como se dice en voz alta. */
+    private fun nombreDe(item: SuiteUpdateQueue.Item): String {
+        if (item.esLanzador) return getString(R.string.app_name)
+        return SuiteApps.textos(this, item.id)?.first ?: item.paquete
     }
 }

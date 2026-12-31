@@ -20,10 +20,25 @@ internal object GuardPolicy {
     /** Margen maximo sin poder preguntar al lanzador. */
     const val GRACE_MS: Long = 60L * 60L * 1000L
 
+    /** Reintentos antes de bloquear cuando la satelite no tiene nada guardado todavia. */
+    const val REINTENTOS_PRIMER_ARRANQUE: Int = 2
+
     enum class Verdict { ALLOWED, BLOCKED }
 
     /** Lo ultimo que respondio el lanzador, con la hora a la que lo dijo. */
     data class Cache(val status: Int, val remainingMs: Long, val atMs: Long)
+
+    /**
+     * Una satelite recien instalada no tiene nada guardado. Si el lanzador no contesta en ese
+     * primer momento (proceso recien matado, telefono cargado, el propio lanzador actualizandose),
+     * no es un bloqueo: es un lanzador que todavia no esta. Se reintenta un par de veces antes de
+     * enseñar la pantalla de bloqueo, para que nadie piense que la app esta rota el primer dia.
+     *
+     * Solo vale cuando NO hay nada guardado. Si ya hay cache, manda [onUnreachable], que es mas
+     * estricto y no reintenta.
+     */
+    fun reintentarAntesDeBloquear(hayCache: Boolean, inalcanzable: Boolean, intentos: Int): Boolean =
+        inalcanzable && !hayCache && intentos < REINTENTOS_PRIMER_ARRANQUE
 
     fun onUnreachable(cache: Cache?, nowMs: Long): Verdict {
         if (cache == null) return Verdict.BLOCKED

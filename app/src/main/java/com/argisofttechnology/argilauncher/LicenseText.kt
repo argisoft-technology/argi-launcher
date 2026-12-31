@@ -57,6 +57,15 @@ object LicenseText {
         }
     }
 
+    /**
+     * Lo que se lee en la pantalla cuando la licencia ya esta activa, en orden: el agradecimiento y
+     * la linea del telefono perdido. El boton de volver va despues.
+     */
+    fun activeLines(context: Context): List<String> = listOf(
+        context.getString(R.string.license_thanks),
+        context.getString(R.string.license_lost_phone)
+    )
+
     /** Lo que queda de margen, en palabras: "5 minutos". Se redondea hacia arriba y nunca es cero. */
     fun margen(context: Context, remainingMs: Long): String {
         val minutos = ((remainingMs + 59_999L) / 60_000L).coerceAtLeast(1L)

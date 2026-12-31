@@ -21,8 +21,11 @@ import android.widget.TextView
 class SetupActivity : BaseActivity() {
 
     companion object {
-        private const val TOTAL_STEPS = 5
+        private const val TOTAL_STEPS = 6
         private const val KEY_STEP = "step"
+
+        /** Paso del permiso para instalar las apps de la suite. Va al principio, antes de que haga falta. */
+        private const val PASO_INSTALAR = 1
     }
 
     private var step = 0
@@ -33,6 +36,9 @@ class SetupActivity : BaseActivity() {
     private val radioGroups = HashMap<String, List<RadioButton>>()
     private var pendingFocusKey: String? = null
     private var pendingFocusIndex = 0
+
+    /** Si el permiso de instalar apps estaba concedido la ultima vez que se dibujo el paso. */
+    private var permisoInstalarMostrado: Boolean? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +57,20 @@ class SetupActivity : BaseActivity() {
         // Si ya es la pantalla de inicio, el asistente no se muestra: se termina y se va al inicio.
         if (HomeRole.isDefault(this)) {
             finishSetup()
+            return
+        }
+        // Al volver de la pantalla del permiso se vuelve a mirar, y solo se habla si ha cambiado.
+        if (step == PASO_INSTALAR) {
+            val concedido = SuiteInstaller.puedeInstalar(this)
+            if (permisoInstalarMostrado != null && permisoInstalarMostrado != concedido) {
+                render()
+                announce(
+                    getString(
+                        if (concedido) R.string.setup_install_done
+                        else R.string.setup_install_missing
+                    )
+                )
+            }
         }
     }
 
@@ -118,7 +138,7 @@ class SetupActivity : BaseActivity() {
                     weight()
                 )
             }
-            1 -> {
+            2 -> {
                 content.addView(makeHeading(getString(R.string.setup_columns_title), palette))
                 content.addView(makeBody(getString(R.string.setup_columns_body), palette))
                 addChoices(
@@ -136,7 +156,7 @@ class SetupActivity : BaseActivity() {
                 content.addView(buildPreview())
                 addNav(last = false)
             }
-            2 -> {
+            3 -> {
                 content.addView(makeHeading(getString(R.string.setup_text_title), palette))
                 content.addView(makeBody(getString(R.string.setup_text_body), palette))
                 addChoices(
@@ -159,7 +179,7 @@ class SetupActivity : BaseActivity() {
                 content.addView(buildPreview())
                 addNav(last = false)
             }
-            3 -> {
+            4 -> {
                 content.addView(makeHeading(getString(R.string.setup_contrast_title), palette))
                 content.addView(makeBody(getString(R.string.setup_contrast_body), palette))
                 addChoices(
@@ -181,6 +201,31 @@ class SetupActivity : BaseActivity() {
                     rerenderKeepingFocus("contrast", index, getString(R.string.settings_applied_contrast, names[index]))
                 }
                 content.addView(buildPreview())
+                addNav(last = false)
+            }
+            1 -> {
+                content.addView(makeHeading(getString(R.string.setup_install_title), palette))
+                content.addView(makeBody(getString(R.string.setup_install_body), palette))
+                val concedido = SuiteInstaller.puedeInstalar(this)
+                permisoInstalarMostrado = concedido
+                content.addView(
+                    makeBody(
+                        if (concedido) getString(R.string.setup_install_done)
+                        else getString(R.string.setup_install_missing),
+                        palette
+                    ).apply {
+                        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                    }
+                )
+                if (!concedido) {
+                    content.addView(
+                        makeButton(getString(R.string.setup_install_button), palette) {
+                            if (!SuiteInstaller.abrirAjustesDeInstalacion(this)) {
+                                announce(getString(R.string.setup_install_missing_settings))
+                            }
+                        }
+                    )
+                }
                 addNav(last = false)
             }
             else -> {
@@ -300,9 +345,10 @@ class SetupActivity : BaseActivity() {
 
     private fun stepTitle(index: Int): String = when (index) {
         0 -> getString(R.string.setup_welcome_title)
-        1 -> getString(R.string.setup_columns_title)
-        2 -> getString(R.string.setup_text_title)
-        3 -> getString(R.string.setup_contrast_title)
+        1 -> getString(R.string.setup_install_title)
+        2 -> getString(R.string.setup_columns_title)
+        3 -> getString(R.string.setup_text_title)
+        4 -> getString(R.string.setup_contrast_title)
         else -> getString(R.string.setup_role_title)
     }
 

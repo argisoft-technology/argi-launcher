@@ -21,4 +21,19 @@
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+    <!-- Demo notice. One line at the top, read out in full when the screen opens. -->
+    <string name="argi_demo_strip">DEMO · %1$s of trial left</string>
+    <string name="argi_demo_label">Argi Suite demo version, with %1$s of trial left. This notice disappears from every app when the license is activated.</string>
+    <plurals name="argi_demo_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="argi_demo_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="argi_demo_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
 </resources>

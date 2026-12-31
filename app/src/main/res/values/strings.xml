@@ -239,4 +239,55 @@
     <string name="license_grace">%1$s of grace left before the app asks for the code.</string>
     <string name="grace_warning">Two minutes of grace left. After that, the app will ask for the code.</string>
     <string name="trial_warning">Two minutes of trial left. After that, the app will ask for the license.</string>
+    <string name="license_lost_phone">If you lose the phone or change it, the first new license is free. Write to us and we will send it.</string>
+
+    <!-- Suite apps section: download and install. -->
+    <string name="suite_alarm_name">Argi Alarm</string>
+    <string name="suite_alarm_what">Alarms, timer and stopwatch</string>
+    <string name="suite_version">version %1$s</string>
+    <string name="suite_downloading">Downloading %1$s.</string>
+    <string name="suite_download_progress">%1$s: %2$d percent.</string>
+    <string name="suite_download_done">%1$s downloaded and checked. Opening the installer.</string>
+    <string name="suite_download_failed">Could not download %1$s. You can try again.</string>
+    <string name="suite_download_sha">What was downloaded for %1$s is not what was expected. It has been deleted and will not be installed.</string>
+    <string name="suite_install_no_permission">The permission to install applications is missing. It opens in settings and you come back.</string>
+    <string name="suite_install_open_settings">Open the permission to install applications</string>
+    <string name="suite_install_settings_missing">This phone does not have that settings screen.</string>
+    <string name="suite_install_no_installer">The application installer was not found on this phone.</string>
+
+    <!-- Setup: step for the permission to install applications. -->
+    <string name="setup_install_title">Install the other Argi Suite applications</string>
+    <string name="setup_install_body">The launcher can download and install the other Argi Suite applications without you leaving to the browser. Android needs you to allow that once, in the phone settings.</string>
+    <string name="setup_install_button">Open the permission to install applications</string>
+    <string name="setup_install_done">Permission granted. The launcher can now install the other Argi Suite applications.</string>
+    <string name="setup_install_missing">Not granted yet. Without this permission the launcher will not be able to install the other Argi Suite applications, and they will have to be installed another way. You can continue and grant it later.</string>
+    <string name="setup_install_missing_settings">Not granted yet, and this phone does not have that permission screen. The launcher will not be able to install the other Argi Suite applications.</string>
+    <string name="section_update">Update the suite</string>
+    <string name="update_explain">When there is a new version of the Argi Suite applications, here you can update them all at once.</string>
+    <string name="update_button">Check for updates</string>
+    <string name="update_checking">Checking for new versions.</string>
+    <string name="update_none">Everything is up to date.</string>
+    <string name="update_unknown">Could not check whether there are new versions. Try again later.</string>
+    <string name="update_cached">No connection. Using the last check that worked.</string>
+    <string name="update_progress">Installing %1$s, %2$d of %3$d.</string>
+    <string name="update_done">Suite updated.</string>
+    <string name="update_cancelled">The installation of %1$s was cancelled.</string>
+    <string name="update_launcher_last">Now Argi Launcher is updated. The app will close; open it again when the installation finishes.</string>
+
+    <!-- Aviso de demo. Va en una franja de una linea, arriba, y se oye entero al abrir la
+         pantalla. Sin verbo: asi vale igual para 1 dia que para 3 dias. -->
+    <string name="argi_demo_strip">DEMO · %1$s of trial left</string>
+    <string name="argi_demo_label">Argi Suite demo version, with %1$s of trial left. This notice disappears from every app when the license is activated.</string>
+    <plurals name="argi_demo_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="argi_demo_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="argi_demo_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
 </resources>

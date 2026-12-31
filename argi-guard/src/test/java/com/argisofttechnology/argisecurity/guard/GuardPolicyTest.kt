@@ -74,4 +74,29 @@ class GuardPolicyTest {
         val cache = GuardPolicy.Cache(ArgiSuiteGuard.STATUS_ACTIVE, 0L, ahora - 2 * 60_000L)
         assertEquals(0L, GuardPolicy.remaining(cache, ahora))
     }
+
+    // --- primer arranque de una satelite recien instalada ---
+
+    @Test
+    fun sinNadaGuardadoSeReintentaAntesDeBloquear() {
+        assertEquals(true, GuardPolicy.reintentarAntesDeBloquear(false, true, 0))
+        assertEquals(true, GuardPolicy.reintentarAntesDeBloquear(false, true, 1))
+    }
+
+    @Test
+    fun losReintentosSeAcaban() {
+        assertEquals(false, GuardPolicy.reintentarAntesDeBloquear(false, true, 2))
+        assertEquals(false, GuardPolicy.reintentarAntesDeBloquear(false, true, 5))
+    }
+
+    @Test
+    fun conAlgoGuardadoNoSeReintenta() {
+        // Ya hay cache: manda la regla de la hora, que es mas estricta.
+        assertEquals(false, GuardPolicy.reintentarAntesDeBloquear(true, true, 0))
+    }
+
+    @Test
+    fun siElProblemaNoEsQueNoContestaNoSeReintenta() {
+        assertEquals(false, GuardPolicy.reintentarAntesDeBloquear(false, false, 0))
+    }
 }
