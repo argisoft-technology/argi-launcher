@@ -225,6 +225,14 @@ jobs:
             echo "\`\`\`"
           } >> "$RUNNER_TEMP/notas.md"
 
+          # Linea que lee el workflow de argi-suite para rehacer el manifiesto de versiones.
+          # Si cambia el formato, cambia tambien herramientas/manifiesto.py de ese repositorio.
+          VERSION_CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+          {
+            echo ""
+            echo "<!-- argi-suite: paquete=com.argisofttechnology.argilauncher version=${VERSION} versionCode=${VERSION_CODE} sha256=${SHA256} -->"
+          } >> "$RUNNER_TEMP/notas.md"
+
           if gh release view "$ETIQUETA" > /dev/null 2>&1; then
             echo "El Release $ETIQUETA ya existe: se actualiza el adjunto."
             gh release edit "$ETIQUETA" --title "Argi Launcher $VERSION" --notes-file "$RUNNER_TEMP/notas.md"
