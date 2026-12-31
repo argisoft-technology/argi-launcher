@@ -66,6 +66,10 @@ class LicenciaTest {
         assertTrue(texto.contains("trial code"))
         assertTrue(texto.contains("WhatsApp"))
         assertTrue(estado(LicenseManager.State.NO_CODE).blocks)
+        // La libreria que no carga no quita el inicio: el telefono sigue teniendo inicio.
+        assertFalse(estado(LicenseManager.State.UNAVAILABLE).blocksHome)
+        assertTrue(estado(LicenseManager.State.NO_CODE).blocksHome)
+        assertTrue(estado(LicenseManager.State.EXPIRED).blocksHome)
     }
 
     @Test
@@ -126,12 +130,28 @@ class LicenciaTest {
     }
 
     @Test
+    fun el_margen_son_diez_minutos_y_no_bloquea() {
+        assertEquals(10, LicenseManager.GRACE_MINUTES)
+        val margen = estado(LicenseManager.State.GRACE, 5 * 60_000L)
+        assertFalse(margen.blocks)
+        assertFalse(margen.blocksHome)
+        assertEquals(
+            "5 minutes of grace left before the app asks for the code.",
+            LicenseText.summary(context, margen)
+        )
+    }
+
+    @Test
     fun solo_bloquea_cuando_no_hay_derecho() {
         assertFalse(estado(LicenseManager.State.TRIAL).blocks)
         assertFalse(estado(LicenseManager.State.ACTIVE).blocks)
         assertFalse(estado(LicenseManager.State.NOT_CONFIGURED).blocks)
         assertTrue(estado(LicenseManager.State.EXPIRED).blocks)
         assertTrue(estado(LicenseManager.State.NO_CODE).blocks)
+        // La libreria que no carga no quita el inicio: el telefono sigue teniendo inicio.
+        assertFalse(estado(LicenseManager.State.UNAVAILABLE).blocksHome)
+        assertTrue(estado(LicenseManager.State.NO_CODE).blocksHome)
+        assertTrue(estado(LicenseManager.State.EXPIRED).blocksHome)
         assertTrue(estado(LicenseManager.State.TAMPERED).blocks)
         assertTrue(estado(LicenseManager.State.SIGNATURE_MISMATCH).blocks)
         assertTrue(estado(LicenseManager.State.UNAVAILABLE).blocks)

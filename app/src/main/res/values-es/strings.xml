@@ -223,4 +223,19 @@
     <string name="suite_sms_what">Mensajes de texto</string>
     <string name="suite_notifications_name">Argi Notifications</string>
     <string name="suite_notifications_what">Avisos y notificaciones</string>
+    <string name="block_title">Argi Suite está bloqueada</string>
+    <string name="block_message">Todavía no hay código de prueba ni licencia definitiva en este teléfono. Para seguir usando la aplicación, hay que solicitarlo.</string>
+    <string name="block_see_license">Ver licencia</string>
+    <string name="license_request_demo">Solicitar código para demo de 48 horas</string>
+    <string name="license_request_full">Solicitar licencia definitiva</string>
+    <string name="license_paste_explain">Cuando te llegue el código por WhatsApp, pégalo aquí y pulsa activar.</string>
+    <string name="contact_title">Solicitar por WhatsApp</string>
+    <string name="contact_demo_explain">Elige a quién escribir. El mensaje va ya escrito con tu código de solicitud: solo tienes que enviarlo. Te contestan con el código de prueba.</string>
+    <string name="contact_full_explain">Elige a quién escribir. El mensaje va ya escrito con tu código de solicitud: solo tienes que enviarlo. Te contestan con la licencia definitiva.</string>
+    <string name="contact_demo_button">Enviar solicitud para probar a %1$s</string>
+    <string name="contact_full_button">Enviar solicitud de activación definitiva a %1$s</string>
+    <string name="demo_notice">Estás usando una demo de Argi Suite.</string>
+    <string name="license_grace">Quedan %1$s de margen antes de que la aplicación pida el código.</string>
+    <string name="grace_warning">Quedan dos minutos de margen. Después, la aplicación pedirá el código.</string>
+    <string name="trial_warning">Quedan dos minutos de prueba. Después, la aplicación pedirá la licencia.</string>
 </resources>

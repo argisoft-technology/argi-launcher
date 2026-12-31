@@ -43,10 +43,16 @@ object ArgiSuiteGuard {
     /** El lanzador no tiene codigo de prueba todavia: hay que pedirlo y pegarlo. */
     const val STATUS_NO_CODE = 9
 
+    /** Margen de los primeros minutos del lanzador: la suite funciona mientras quede. */
+    const val STATUS_GRACE = 10
+
     enum class State {
         ACTIVE,
         TRIAL,
         EXPIRED,
+
+        /** Margen de los primeros minutos del lanzador. Se puede usar. */
+        GRACE,
 
         /** El lanzador no tiene codigo de prueba: la suite no funciona hasta que lo pegue. */
         NO_CODE,
@@ -65,7 +71,8 @@ object ArgiSuiteGuard {
     }
 
     data class Result(val state: State, val remainingMs: Long, val trialMinutes: Int) {
-        val allowed: Boolean get() = state == State.ACTIVE || state == State.TRIAL
+        val allowed: Boolean
+            get() = state == State.ACTIVE || state == State.TRIAL || state == State.GRACE
     }
 
     private var androidId: String = ""
@@ -104,7 +111,7 @@ object ArgiSuiteGuard {
             }
             // Con la prueba corriendo, la siguiente mirada cae justo en el momento en que se
             // acaba (como mucho un minuto despues), asi que el bloqueo sale en el acto.
-            val espera = if (result.state == State.TRIAL) {
+            val espera = if (result.state == State.TRIAL || result.state == State.GRACE) {
                 (result.remainingMs + 250L).coerceIn(1_000L, 60_000L)
             } else {
                 60_000L
@@ -199,6 +206,7 @@ object ArgiSuiteGuard {
             STATUS_ACTIVE -> State.ACTIVE
             STATUS_TRIAL -> State.TRIAL
             STATUS_EXPIRED -> State.EXPIRED
+            STATUS_GRACE -> State.GRACE
             STATUS_NO_CODE -> State.NO_CODE
             STATUS_NOT_CONFIGURED -> State.NOT_CONFIGURED
             else -> State.TAMPERED

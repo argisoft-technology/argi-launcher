@@ -15,6 +15,12 @@ internal object LicenseStore {
     private const val TRIAL = "prueba.bin"
     private const val LICENSE = "licencia.bin"
 
+    /**
+     * El margen de los primeros minutos, aparte de la prueba. Son dos cosas distintas: el margen
+     * corre solo y no lo concede nadie; la prueba la concede un codigo firmado.
+     */
+    private const val GRACE = "margen.bin"
+
     private fun dirs(context: Context): List<File> = listOf(
         File(context.filesDir, "argi"),
         File(context.noBackupFilesDir, "argi")
@@ -49,6 +55,12 @@ internal object LicenseStore {
     fun readTrial(context: Context): ByteArray? = read(context, TRIAL)
 
     fun writeTrial(context: Context, bytes: ByteArray) = write(context, TRIAL, bytes)
+
+    fun readGrace(context: Context): ByteArray? = read(context, GRACE)
+
+    fun writeGrace(context: Context, bytes: ByteArray) = write(context, GRACE, bytes)
+
+    fun hasGrace(context: Context): Boolean = readGrace(context) != null
 
     fun readLicense(context: Context): ByteArray? = read(context, LICENSE)
 

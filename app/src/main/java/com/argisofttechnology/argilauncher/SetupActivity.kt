@@ -308,6 +308,8 @@ class SetupActivity : BaseActivity() {
 
     private fun finishSetup() {
         Prefs.setupDone = true
+        // El margen de los primeros minutos empieza aqui: es cuando el lanzador queda utilizable.
+        com.argisofttechnology.argisecurity.LicenseManager.startGrace(this)
         Prefs.setupStep = 0
         startActivity(Intent(this, MainActivity::class.java))
         finish()

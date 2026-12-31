@@ -9,6 +9,8 @@ object LicenseText {
     fun summary(context: Context, status: LicenseManager.Status): String = when (status.state) {
         LicenseManager.State.ACTIVE -> active(context, status)
         LicenseManager.State.TRIAL -> remaining(context, status.remainingMs)
+        LicenseManager.State.GRACE ->
+            context.getString(R.string.license_grace, margen(context, status.remainingMs))
         LicenseManager.State.NO_CODE -> context.getString(R.string.license_no_code)
         LicenseManager.State.EXPIRED -> context.getString(R.string.license_expired)
         LicenseManager.State.TAMPERED -> context.getString(R.string.license_tampered)
@@ -53,6 +55,12 @@ object LicenseText {
                 )
             }
         }
+    }
+
+    /** Lo que queda de margen, en palabras: "5 minutos". Se redondea hacia arriba y nunca es cero. */
+    fun margen(context: Context, remainingMs: Long): String {
+        val minutos = ((remainingMs + 59_999L) / 60_000L).coerceAtLeast(1L)
+        return duration(context, minutos.toInt())
     }
 
     /** La duracion de la prueba en palabras: "2 minutos", "48 horas". */

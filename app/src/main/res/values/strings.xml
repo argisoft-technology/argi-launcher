@@ -224,4 +224,19 @@
     <string name="suite_sms_what">Text messages</string>
     <string name="suite_notifications_name">Argi Notifications</string>
     <string name="suite_notifications_what">Alerts and notifications</string>
+    <string name="block_title">Argi Suite is locked</string>
+    <string name="block_message">There is no trial code or permanent license on this phone yet. To keep using the app, you need to ask for one.</string>
+    <string name="block_see_license">See license</string>
+    <string name="license_request_demo">Ask for a 48-hour demo code</string>
+    <string name="license_request_full">Ask for the permanent license</string>
+    <string name="license_paste_explain">When the code arrives on WhatsApp, paste it here and press activate.</string>
+    <string name="contact_title">Ask on WhatsApp</string>
+    <string name="contact_demo_explain">Choose who to write to. The message is already written with your request code: you only have to send it. They will reply with the trial code.</string>
+    <string name="contact_full_explain">Choose who to write to. The message is already written with your request code: you only have to send it. They will reply with the permanent license.</string>
+    <string name="contact_demo_button">Send request for a trial to %1$s</string>
+    <string name="contact_full_button">Send request for the permanent activation to %1$s</string>
+    <string name="demo_notice">You are using an Argi Suite demo.</string>
+    <string name="license_grace">%1$s of grace left before the app asks for the code.</string>
+    <string name="grace_warning">Two minutes of grace left. After that, the app will ask for the code.</string>
+    <string name="trial_warning">Two minutes of trial left. After that, the app will ask for the license.</string>
 </resources>

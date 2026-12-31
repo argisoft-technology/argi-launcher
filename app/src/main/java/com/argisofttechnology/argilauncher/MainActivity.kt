@@ -13,6 +13,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.GridLayoutManager
+import com.argisofttechnology.argisecurity.LicenseManager
 import androidx.recyclerview.widget.RecyclerView
 
 /**
@@ -31,6 +32,7 @@ class MainActivity : BaseActivity() {
     private lateinit var licenseCard: LinearLayout
     private lateinit var licenseNotice: TextView
     private lateinit var suiteCard: LinearLayout
+    private var bloqueoMostrado = false
 
     private var pages: MutableList<HomePage> = mutableListOf()
     private var currentPage = 0
@@ -111,6 +113,10 @@ class MainActivity : BaseActivity() {
     private fun buildUi() {
         builtSignature = Prefs.styleSignature()
         root.removeAllViews()
+        if (LicenseManager.status(this).blocksHome) {
+            buildBlockUi()
+            return
+        }
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -223,7 +229,7 @@ class MainActivity : BaseActivity() {
         )
         root.addView(licenseCard)
 
-        // Las apps de la suite que faltan por instalar. Si ya están todas, esta tarjeta no se ve.
+        // Las apps de la suite que faltan por instalar. Si ya estan todas, esta tarjeta no se ve.
         suiteCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16f), dp(0f), dp(16f), dp(8f))
@@ -383,11 +389,13 @@ class MainActivity : BaseActivity() {
     /** La tarjeta solo aparece cuando la prueba se agoto o la licencia tiene un problema. */
     private fun updateLicenseCard() {
         if (!::licenseCard.isInitialized) return
-        val status = com.argisofttechnology.argisecurity.LicenseManager.status(this)
-        licenseCard.visibility = if (status.blocks) View.VISIBLE else View.GONE
-        // El aviso dice lo que pasa de verdad: no es lo mismo no haber pedido el codigo que
-        // haberselo dejado vencer.
-        if (status.blocks) licenseNotice.text = LicenseText.summary(this, status)
+        val status = LicenseManager.status(this)
+        // Con la licencia activa no queda rastro en el inicio: el estado se consulta en Ajustes.
+        // Durante la prueba se ve que es una demo y cuanto queda.
+        val visible = status.state == LicenseManager.State.TRIAL
+        licenseCard.visibility = if (visible) View.VISIBLE else View.GONE
+        if (!visible) return
+        licenseNotice.text = getString(R.string.demo_notice) + " " + LicenseText.summary(this, status)
     }
 
     private fun updateRoleCard() {
@@ -506,6 +514,45 @@ class MainActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_PAGE = "page"
+    }
+
+    /**
+     * El telefono bloqueado: no se puede seguir usando. Se dibuja aqui mismo, en el inicio, porque
+     * el inicio es el telefono entero: no hay rejilla, ni tarjetas, ni nada mas que la salida.
+     */
+    private fun buildBlockUi() {
+        val scroll = android.widget.ScrollView(this).apply { isFillViewport = true }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20f), dp(24f), dp(20f), dp(24f))
+        }
+        scroll.addView(
+            content,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
+        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        content.addView(makeHeading(getString(R.string.block_title), palette))
+        content.addView(makeBody(getString(R.string.block_message), palette))
+        content.addView(
+            makeButton(getString(R.string.block_see_license), palette) {
+                startActivity(Intent(this@MainActivity, LicenseActivity::class.java))
+            },
+            fullWidth()
+        )
+        root.post {
+            announce(getString(R.string.block_title) + ". " + getString(R.string.block_message))
+        }
+    }
+
+    /** Lo llama el vigilante cuando se cumple el plazo con el inicio abierto. */
+    fun mostrarBloqueoSiHaceFalta() {
+        if (bloqueoMostrado) return
+        if (!LicenseManager.status(this).blocksHome) return
+        bloqueoMostrado = true
+        buildUi()
     }
 
     /**

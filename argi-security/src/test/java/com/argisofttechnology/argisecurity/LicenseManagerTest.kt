@@ -26,8 +26,8 @@ class LicenseManagerTest {
         val contactos = LicenseManager.whatsappContacts()
         assertEquals("Fundación FASI", contactos[0].name)
         assertEquals("Argi Soft Technology", contactos[0].subtitle)
-        assertEquals("24 horas, de lunes a domingo", contactos[0].hours)
-        assertEquals("NEREXI TELLO", contactos[1].name)
+        assertEquals("24 horas de lunes a domingo", contactos[0].hours)
+        assertEquals("Nerexi Tello", contactos[1].name)
         assertEquals("Distribuidora autorizada Argi Soft Technology", contactos[1].subtitle)
         assertEquals(
             "de lunes a domingo, de 6 de la mañana a 9 de la noche, hora Ecuador",
@@ -39,10 +39,10 @@ class LicenseManagerTest {
     fun el_boton_se_lee_entero_nombre_subtitulo_y_horario() {
         val contactos = LicenseManager.whatsappContacts()
         assertEquals(
-            "Fundación FASI, Argi Soft Technology, 24 horas, de lunes a domingo",
+            "Fundación FASI, Argi Soft Technology, 24 horas de lunes a domingo",
             contactos[0].spoken
         )
-        assertTrue(contactos[1].spoken.startsWith("NEREXI TELLO, Distribuidora autorizada"))
+        assertTrue(contactos[1].spoken.startsWith("Nerexi Tello, Distribuidora autorizada"))
         assertTrue(contactos[1].spoken.contains("hora Ecuador"))
         // Y no se oyen igual uno y otro.
         assertTrue(contactos[0].spoken != contactos[1].spoken)

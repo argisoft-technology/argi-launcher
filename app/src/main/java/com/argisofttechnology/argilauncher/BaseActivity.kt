@@ -28,18 +28,47 @@ open class BaseActivity : Activity() {
      * abierta, la pantalla de licencia aparece encima en el acto. Se mira como mucho una vez por
      * minuto, y la ultima mirada cae justo en el momento en que se acaba.
      */
+    private var avisoDado = false
+
     private val vigilante = object : Runnable {
         override fun run() {
-            if (this@BaseActivity is LicenseActivity) {
+            // En las pantallas de licencia y contactos no se empuja nada: el usuario ya esta
+            // resolviendolo.
+            if (this@BaseActivity is LicenseActivity || this@BaseActivity is ContactActivity) {
                 root.postDelayed(this, 60_000L)
                 return
             }
             val status = LicenseManager.status(this@BaseActivity)
-            if (status.blocks) {
-                startActivity(Intent(this@BaseActivity, LicenseActivity::class.java))
+            if (status.blocksHome) {
+                if (this@BaseActivity is MainActivity) {
+                    (this@BaseActivity as MainActivity).mostrarBloqueoSiHaceFalta()
+                } else {
+                    // El inicio es el que dibuja el bloqueo: se vuelve a el.
+                    startActivity(
+                        Intent(this@BaseActivity, MainActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        }
+                    )
+                }
                 return
             }
-            val espera = if (status.state == LicenseManager.State.TRIAL) {
+            val conReloj = status.state == LicenseManager.State.TRIAL ||
+                status.state == LicenseManager.State.GRACE
+            // Dos minutos antes se avisa en voz alta: un bloqueo que aparece de golpe deja a
+            // ciegas a quien usa lector de pantalla.
+            if (conReloj && !avisoDado && status.remainingMs in 1..120_000L) {
+                avisoDado = true
+                announce(
+                    getString(
+                        if (status.state == LicenseManager.State.GRACE) {
+                            R.string.grace_warning
+                        } else {
+                            R.string.trial_warning
+                        }
+                    )
+                )
+            }
+            val espera = if (conReloj) {
                 (status.remainingMs + 250L).coerceIn(1_000L, 60_000L)
             } else {
                 60_000L

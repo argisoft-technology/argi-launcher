@@ -4,7 +4,7 @@ Lanzador de Android accesible para personas mayores, baja visión y personas cie
 lector de pantalla. Primera entrega de Argi App Suite.
 
 - Paquete: `com.argisofttechnology.argilauncher`
-- Versión: 1.7.2 (versionCode 10)
+- Versión: 1.7.3 (versionCode 11)
 - Mínimo: Android 6.0, API 23
 - Objetivo: Android 16, API 36
 - Desarrollador: Argi Soft Technology
@@ -125,28 +125,32 @@ ni necesita saber qué lector está activo.
 
 ## Licencias de uso
 
-La 1.7.1 lleva montado el sistema de licencias de Argi App Suite. Vive en el módulo
+La 1.7.3 lleva montado el sistema de licencias de Argi App Suite. Vive en el módulo
 `argi-security` y en el código nativo de `argi-native`, que es C++ y se compila con el NDK.
 
-- La prueba dura 2880 minutos (48 horas).
+- Al terminar la configuración de la app hay diez minutos de margen. A los dos minutos del final,
+  la app lo avisa en voz alta. Cumplido el plazo, el inicio entero se convierte en la pantalla de
+  bloqueo, con un solo botón: «Ver licencia».
+- Dentro de la pantalla de licencia están los dos botones para pedir por WhatsApp, el código de
+  solicitud de este teléfono, el campo para pegar la clave y activarla, y el botón de volver.
+- La duración de la prueba no está en el proyecto: la decide quien emite el código de prueba.
+  `argi.trial.minutes` es solo el máximo que se acepta (90 días) y el margen interno del registro.
 - Al arrancar, la app comprueba tres cosas: que el APK esté firmado con el certificado de Argi,
   que el registro guardado de la licencia sea auténtico y si hay una activación válida.
-- El teléfono muestra un código de solicitud. Con ese código se emite una clave firmada con
-  Ed25519, que el usuario pega en la pantalla de licencia. Los contactos de WhatsApp para pedirla
-  están en esa misma pantalla.
-- Los valores (huella de la firma, llave pública, pimienta, minutos de prueba, precio y
+- Los valores (huella de la firma, llave pública, pimienta, tope de la prueba, precio y
   contactos) se leen de `argi-license.properties`, en la raíz del proyecto. La compilación los
   convierte en constantes de Kotlin y en el encabezado C++ `argi-native/generated/argi_config.h`.
 
-Los estados posibles están en `LicenseManager.State`: prueba, activa, vencida, registro
-manipulado, firma que no coincide, compilación sin llave pública y librería nativa que no carga.
-Solo los cuatro últimos y la prueba vencida bloquean la app.
+Los estados posibles están en `LicenseManager.State`: margen, prueba, activa, sin código todavía,
+vencida, registro manipulado, firma que no coincide, compilación sin llave pública y librería
+nativa que no carga. Los cuatro últimos, la prueba vencida y la falta de código bloquean la app.
 
 El módulo `argi-guard` es la otra mitad, la que usan las demás apps de la suite. Como el lanzador
 es el único que lleva la cuenta, una app satélite le pregunta a él. Si el lanzador no responde,
 la satélite aguanta una hora desde la última respuesta buena, para no castigar al cliente por un
 cierre a la fuerza o por el sistema matando el proceso. Si la última respuesta fue que no había
-derecho, se bloquea aunque después el lanzador no conteste.
+derecho, se bloquea aunque después el lanzador no conteste. Las satélites tienen el mismo margen
+de diez minutos y se bloquean solas cuando se acaba.
 
 ## Idiomas y derecha a izquierda
 
@@ -187,6 +191,7 @@ app/src/main/java/com/argisofttechnology/argilauncher/
   SetupActivity.kt     Asistente inicial
   WhatsAppLink.kt      Enlaces de WhatsApp de la pantalla de licencia
   SuiteApps.kt         Sección de las apps de la suite en el inicio
+  ContactActivity.kt   Los dos caminos para pedir por WhatsApp
 app/src/test/java/...  Pruebas de humo, de accesibilidad y de licencia
 argi-security/src/main/java/com/argisofttechnology/argisecurity/
   LicenseManager.kt    Estado de la licencia, traducido para la pantalla

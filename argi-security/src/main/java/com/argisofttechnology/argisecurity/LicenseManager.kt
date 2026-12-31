@@ -22,6 +22,9 @@ object LicenseManager {
     /** Sin codigo de prueba: no hay prueba hasta que el cliente pegue el que le manda el dueno. */
     const val STATUS_NO_CODE = 9
 
+    /** Margen de los primeros minutos: la app se puede usar, pero el reloj ya corre. */
+    const val STATUS_GRACE = 10
+
     enum class State {
         /** Dentro del periodo de prueba. */
         TRIAL,
@@ -29,7 +32,10 @@ object LicenseManager {
         /** Licencia valida. */
         ACTIVE,
 
-        /** Sin codigo de prueba todavia: es lo primero que ve el cliente al instalar. */
+        /** Margen de los primeros minutos. Se puede usar, y queda menos. */
+        GRACE,
+
+        /** Sin codigo de prueba todavia y sin margen: hay que pedirlo para seguir. */
         NO_CODE,
 
         /** La prueba termino y no hay licencia. */
@@ -61,9 +67,20 @@ object LicenseManager {
         val blocks: Boolean get() = state == State.NO_CODE || state == State.EXPIRED ||
             state == State.TAMPERED || state == State.SIGNATURE_MISMATCH ||
             state == State.UNAVAILABLE
+
+        /**
+         * Si hay que quitar de en medio el inicio entero. Es casi lo mismo que [blocks], pero la
+         * libreria que no carga no lo quita: si un dia una arquitectura se queda fuera del APK, es
+         * preferible que el telefono siga teniendo inicio y que la pantalla lo explique, a dejar al
+         * cliente con un telefono sin nada. Lo demas si bloquea.
+         */
+        val blocksHome: Boolean get() = blocks && state != State.UNAVAILABLE
     }
 
     enum class Activation { OK, EMPTY, INVALID, WRONG_DEVICE, CODE_EXPIRED, NOT_CONFIGURED }
+
+    /** Minutos de margen desde que el lanzador queda utilizable. */
+    const val GRACE_MINUTES = 10
 
     /** Lo que puede pasar al pegar un codigo de prueba. */
     enum class TrialActivation { OK, EMPTY, INVALID, WRONG_DEVICE, CODE_EXPIRED, ALREADY, NOT_CONFIGURED }
@@ -178,6 +195,10 @@ object LicenseManager {
 
         val record = LicenseStore.readTrial(app)
         if (record == null) {
+            // Antes de pedir nada, el margen de los primeros minutos. Corre desde que el lanzador
+            // queda configurado, no desde que se instala.
+            val margen = margen(app, wall, elapsed)
+            if (margen != null) return margen
             // Sin codigo de prueba no corre el reloj. La pantalla pide el codigo y el mensaje de
             // WhatsApp va ya escrito con el codigo de solicitud dentro.
             return Status(State.NO_CODE, 0L, 0L, code, minutes, configured)
@@ -214,6 +235,37 @@ object LicenseManager {
             STATUS_NOT_CONFIGURED -> Activation.NOT_CONFIGURED
             else -> Activation.INVALID
         }
+    }
+
+    /**
+     * Abre el margen de los primeros minutos si no estaba abierto. Se llama cuando termina la
+     * configuracion inicial, que es cuando el lanzador queda utilizable de verdad.
+     */
+    @Synchronized
+    fun startGrace(context: Context) {
+        if (!NativeCore.available) return
+        ensureInit(context)
+        val app = context.applicationContext
+        if (LicenseStore.hasGrace(app)) return
+        if (LicenseStore.readTrial(app) != null) return
+        val cap = trialMinutes().toLong() * 60_000L
+        val concedido = GRACE_MINUTES * 60_000L
+        val wall = System.currentTimeMillis()
+        val record = NativeCore.nativeStartTrialWindow(
+            wall - (cap - concedido), wall, SystemClock.elapsedRealtime()
+        )
+        if (record.isNotEmpty()) LicenseStore.writeGrace(app, record)
+    }
+
+    /** El estado del margen, o null si no hay margen abierto o ya se acabo. */
+    private fun margen(app: Context, wall: Long, elapsed: Long): Status? {
+        val guardado = LicenseStore.readGrace(app) ?: return null
+        val paso = NativeCore.nativeStepTrial(guardado, wall, elapsed)
+        if (paso.isEmpty()) return null
+        LicenseStore.writeGrace(app, paso)
+        val info = NativeCore.nativeTrialInfo(paso)
+        if (info[0] != STATUS_TRIAL.toLong() || info[1] <= 0L) return null
+        return Status(State.GRACE, info[1], 0L, NativeCore.nativeRequestCode(androidId), trialMinutes())
     }
 
     /**

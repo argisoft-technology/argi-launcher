@@ -55,6 +55,7 @@ class LicenciaContentProvider : ContentProvider() {
         val codigoEstado = when (estado.state) {
             LicenseManager.State.ACTIVE -> LicenseManager.STATUS_ACTIVE
             LicenseManager.State.TRIAL -> LicenseManager.STATUS_TRIAL
+            LicenseManager.State.GRACE -> LicenseManager.STATUS_GRACE
             LicenseManager.State.NO_CODE -> LicenseManager.STATUS_NO_CODE
             LicenseManager.State.EXPIRED -> LicenseManager.STATUS_EXPIRED
             LicenseManager.State.TAMPERED -> LicenseManager.STATUS_TAMPERED
@@ -62,7 +63,8 @@ class LicenciaContentProvider : ContentProvider() {
             LicenseManager.State.NOT_CONFIGURED -> LicenseManager.STATUS_NOT_CONFIGURED
             LicenseManager.State.UNAVAILABLE -> LicenseManager.STATUS_TAMPERED
         }
-        val restante = if (estado.state == LicenseManager.State.TRIAL) estado.remainingMs else 0L
+        val restante = if (estado.state == LicenseManager.State.TRIAL ||
+            estado.state == LicenseManager.State.GRACE) estado.remainingMs else 0L
         val prueba = LicenseManager.guardProof(contexto, nonce, paquete, codigoEstado, restante)
 
         return Bundle().apply {
