@@ -193,7 +193,10 @@ jobs:
           set -e
           ETIQUETA="$GITHUB_REF_NAME"
           VERSION="${{ steps.nombre.outputs.version }}"
-          LIMPIO="ArgiLauncher-${VERSION}.apk"
+          # El adjunto se llama siempre igual, sin numero: asi existe una direccion permanente,
+          # .../releases/latest/download/ArgiLauncher.apk, que las apps de la suite pueden llevar
+          # dentro sin que caduque al publicar la version siguiente. La version la dice la etiqueta.
+          LIMPIO="ArgiLauncher.apk"
 
           # El adjunto del Release lleva nombre limpio: es el que ve el cliente al descargar.
           cp "${{ steps.nombre.outputs.archivo }}" "$LIMPIO"
