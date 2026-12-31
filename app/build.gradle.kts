@@ -18,6 +18,12 @@ fun lit(texto: String): String {
     return sb.append("\"").toString()
 }
 val trialMinutes = (rootProject.extra["argiTrialMinutes"] as String).toIntOrNull() ?: 2880
+val suitePhoneUrl = rootProject.extra["argiSuitePhoneUrl"] as String
+val suiteSmsUrl = rootProject.extra["argiSuiteSmsUrl"] as String
+val suiteNotificationsUrl = rootProject.extra["argiSuiteNotificationsUrl"] as String
+val suitePhonePackage = rootProject.extra["argiSuitePhonePackage"] as String
+val suiteSmsPackage = rootProject.extra["argiSuiteSmsPackage"] as String
+val suiteNotificationsPackage = rootProject.extra["argiSuiteNotificationsPackage"] as String
 
 android {
     namespace = "com.argisofttechnology.argilauncher"
@@ -27,10 +33,16 @@ android {
         applicationId = "com.argisofttechnology.argilauncher"
         minSdk = 23
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.7.1"
+        versionCode = 10
+        versionName = "1.7.2"
         buildConfigField("String", "ARGI_PRICE_TEXT", lit(price))
         buildConfigField("int", "ARGI_TRIAL_MINUTES", "$trialMinutes")
+        buildConfigField("String", "ARGI_SUITE_PHONE_URL", lit(suitePhoneUrl))
+        buildConfigField("String", "ARGI_SUITE_SMS_URL", lit(suiteSmsUrl))
+        buildConfigField("String", "ARGI_SUITE_NOTIFICATIONS_URL", lit(suiteNotificationsUrl))
+        buildConfigField("String", "ARGI_SUITE_PHONE_PACKAGE", lit(suitePhonePackage))
+        buildConfigField("String", "ARGI_SUITE_SMS_PACKAGE", lit(suiteSmsPackage))
+        buildConfigField("String", "ARGI_SUITE_NOTIFICATIONS_PACKAGE", lit(suiteNotificationsPackage))
         ndk {
             // Se fija aqui tambien para que el APK no arrastre otras arquitecturas que no
             // tengan sus .so y se rompa la instalacion en telefonos de 32 bits.

@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -29,6 +30,7 @@ class MainActivity : BaseActivity() {
     private lateinit var roleCard: LinearLayout
     private lateinit var licenseCard: LinearLayout
     private lateinit var licenseNotice: TextView
+    private lateinit var suiteCard: LinearLayout
 
     private var pages: MutableList<HomePage> = mutableListOf()
     private var currentPage = 0
@@ -89,6 +91,7 @@ class MainActivity : BaseActivity() {
         refresh()
         updateRoleCard()
         updateLicenseCard()
+        updateSuiteCard()
         if (currentPage != announcedPage) {
             announcedPage = currentPage
             pageHost.post { announcePage() }
@@ -219,6 +222,15 @@ class MainActivity : BaseActivity() {
             }
         )
         root.addView(licenseCard)
+
+        // Las apps de la suite que faltan por instalar. Si ya están todas, esta tarjeta no se ve.
+        suiteCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16f), dp(0f), dp(16f), dp(8f))
+            visibility = View.GONE
+        }
+        root.addView(suiteCard)
+        updateSuiteCard()
 
         refresh()
         updateRoleCard()
@@ -494,5 +506,54 @@ class MainActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_PAGE = "page"
+    }
+
+    /**
+     * La seccion de las apps de la suite: solo las que faltan, con su nombre, lo que hacen y el
+     * boton de descarga. Si no falta ninguna, la tarjeta entera desaparece.
+     */
+    private fun updateSuiteCard() {
+        if (!::suiteCard.isInitialized) return
+        suiteCard.removeAllViews()
+        val faltan = SuiteApps.missing(this)
+        if (faltan.isEmpty()) {
+            suiteCard.visibility = View.GONE
+            return
+        }
+        suiteCard.visibility = View.VISIBLE
+        suiteCard.addView(makeSectionTitle(getString(R.string.section_suite), palette))
+        suiteCard.addView(makeBody(getString(R.string.suite_explain), palette))
+        faltan.forEach { app ->
+            val texto = if (app.url.isEmpty()) {
+                getString(R.string.suite_item_soon, app.name, app.what)
+            } else {
+                getString(R.string.suite_item, app.name, app.what)
+            }
+            suiteCard.addView(
+                makeBody(texto, palette).apply {
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp(18f))
+                    if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+                    setPadding(0, dp(8f), 0, dp(4f))
+                }
+            )
+            if (app.url.isEmpty()) return@forEach
+            suiteCard.addView(
+                makeButton(getString(R.string.suite_download, app.name), palette) {
+                    openDownload(app.url, app.name)
+                }
+            )
+        }
+    }
+
+    /** Abre el navegador del telefono. La app no se conecta a nada. */
+    private fun openDownload(url: String, name: String) {
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            startActivity(intent)
+        } catch (e: android.content.ActivityNotFoundException) {
+            announce(getString(R.string.suite_no_browser, name))
+        }
     }
 }

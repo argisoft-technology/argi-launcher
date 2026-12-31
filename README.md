@@ -4,7 +4,7 @@ Lanzador de Android accesible para personas mayores, baja visión y personas cie
 lector de pantalla. Primera entrega de Argi App Suite.
 
 - Paquete: `com.argisofttechnology.argilauncher`
-- Versión: 1.7.1 (versionCode 9)
+- Versión: 1.7.2 (versionCode 10)
 - Mínimo: Android 6.0, API 23
 - Objetivo: Android 16, API 36
 - Desarrollador: Argi Soft Technology
@@ -28,6 +28,11 @@ Todos los derechos reservados. Este código no es de código abierto ni software
   primera página, al principio, sin diálogos ni permisos: al abrir el lanzador se sincronizan
   las que ya estén instaladas, y al volver al inicio se coloca la que se acabe de instalar. Si
   el usuario quita una a propósito, no vuelve.
+- Sección de las demás apps de la suite en el inicio: Argi Phone, Argi SMS y Argi Notifications,
+  cada una con su nombre, lo que hace y su enlace de descarga. Cuando ya están todas instaladas,
+  la sección desaparece. Mientras una app no tenga enlace de descarga, sale como próxima y sin
+  botón; y si no tiene nombre de paquete configurado, se sigue ofreciendo, que es mejor que
+  esconder una app que el cliente necesita.
 - Ninguna página puede quedar inalcanzable: si no tiene botón de paso, se llega a ella desde
   Ajustes, en Pantallas del inicio, y el sistema lo dice al crearla o al quitar el botón.
 - Lista completa de aplicaciones en vertical, con búsqueda por letra o nombre, sin acentos
@@ -181,6 +186,7 @@ app/src/main/java/com/argisofttechnology/argilauncher/
   NavTileView.kt       Botón de navegación entre páginas
   SetupActivity.kt     Asistente inicial
   WhatsAppLink.kt      Enlaces de WhatsApp de la pantalla de licencia
+  SuiteApps.kt         Sección de las apps de la suite en el inicio
 app/src/test/java/...  Pruebas de humo, de accesibilidad y de licencia
 argi-security/src/main/java/com/argisofttechnology/argisecurity/
   LicenseManager.kt    Estado de la licencia, traducido para la pantalla

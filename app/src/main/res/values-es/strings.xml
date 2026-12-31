@@ -211,4 +211,16 @@
         <item quantity="one">%d minuto</item>
         <item quantity="other">%d minutos</item>
     </plurals>
+    <string name="section_suite">Aplicaciones de la suite</string>
+    <string name="suite_explain">Las demás aplicaciones de Argi Suite se instalan aparte. Estas son las que ya existen, con su enlace de descarga.</string>
+    <string name="suite_item">%1$s. %2$s</string>
+    <string name="suite_item_soon">%1$s. %2$s. Próximamente.</string>
+    <string name="suite_download">Descargar %1$s</string>
+    <string name="suite_no_browser">No encontré un navegador en este teléfono para descargar %1$s.</string>
+    <string name="suite_phone_name">Argi Phone</string>
+    <string name="suite_phone_what">Llamadas y contactos</string>
+    <string name="suite_sms_name">Argi SMS</string>
+    <string name="suite_sms_what">Mensajes de texto</string>
+    <string name="suite_notifications_name">Argi Notifications</string>
+    <string name="suite_notifications_what">Avisos y notificaciones</string>
 </resources>
