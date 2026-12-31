@@ -4,7 +4,7 @@ Lanzador de Android accesible para personas mayores, baja visión y personas cie
 lector de pantalla. Primera entrega de Argi App Suite.
 
 - Paquete: `com.argisofttechnology.argilauncher`
-- Versión: 1.7 (versionCode 8)
+- Versión: 1.7.8 (versionCode 16)
 - Mínimo: Android 6.0, API 23
 - Objetivo: Android 16, API 36
 - Desarrollador: Argi Soft Technology
