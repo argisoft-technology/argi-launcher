@@ -1,0 +1,21 @@
+# Gradle y Android
+.gradle/
+build/
+captures/
+.externalNativeBuild
+.cxx/
+.kotlin/
+
+# Entorno local: rutas de cada maquina
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Artefactos y claves: nunca al repositorio
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pieza reutilizable de la suite: los dos botones que llevan a las pantallas
+     del sistema que dejan a la app trabajar de fondo. Se copia tal cual a las
+     demas apps, con keepalive/KeepAlive.kt y las cadenas keepalive_*. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <Button
+        android:id="@+id/keepalive_battery_button"
+        style="@style/ArgiButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="96dp"
+        android:text="@string/keepalive_battery" />
+
+    <Button
+        android:id="@+id/keepalive_autostart_button"
+        style="@style/ArgiButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="96dp"
+        android:text="@string/keepalive_autostart" />
+
+</LinearLayout>

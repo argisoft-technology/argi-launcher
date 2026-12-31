@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nombre del producto: no se traduce. -->
+    <string name="app_name" translatable="false">Argi Launcher</string>
+    <string name="version_name" translatable="false">1.7</string>
+
+    <string name="home_title">Home</string>
+    <string name="home_all_apps">All apps</string>
+    <string name="home_settings">Settings</string>
+    <string name="role_not_default">This launcher is not your home screen yet.</string>
+    <string name="role_activate">Set as home screen</string>
+    <string name="role_activated">Argi Launcher is your home screen.</string>
+    <string name="open_failed">Could not open %1$s.</string>
+
+    <string name="action_hide">Hide this app</string>
+    <string name="action_unpin">Remove from this page</string>
+    <string name="cancel">Cancel</string>
+    <string name="hidden_announce">%1$s hidden. It no longer appears on any page. You can show it again in Settings.</string>
+    <string name="hidden_page_announce">%1$s hidden. It no longer appears on any page, including %2$s. You can show it again in Settings.</string>
+    <string name="unpinned_announce">%1$s removed from the pages.</string>
+    <string name="unpinned_page_announce">%1$s removed from page %2$s.</string>
+    <string name="home_full">This page already has twelve buttons, which is the maximum. Remove one before adding another.</string>
+    <string name="row_description">%1$s, %2$s</string>
+
+    <string name="all_apps_title">All applications</string>
+    <string name="search_hint">Search by letter or name</string>
+    <string name="search_label">Search app</string>
+    <string name="clear_search">Clear search</string>
+    <plurals name="count_apps">
+        <item quantity="one">%1$d application</item>
+        <item quantity="other">%1$d applications</item>
+    </plurals>
+    <string name="count_none">No application matches the search</string>
+    <string name="back">Back</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="section_text">Text size</string>
+    <string name="text_normal">Normal</string>
+    <string name="text_large">Large</string>
+    <string name="text_huge">Very large</string>
+    <string name="section_contrast">Contrast</string>
+    <string name="contrast_light">Light background, black text</string>
+    <string name="contrast_dark">Black background, white text</string>
+    <string name="contrast_high">High contrast, black background and yellow text</string>
+    <string name="section_columns">Buttons per row</string>
+    <string name="columns_2">2 buttons per row</string>
+    <string name="columns_3">3 buttons per row</string>
+    <string name="columns_4">4 buttons per row</string>
+    <string name="section_order">App order and visibility</string>
+    <string name="open_manage">Arrange and hide apps</string>
+    <string name="section_system">System home screen</string>
+    <string name="system_home_button">Return to the system home screen</string>
+    <string name="system_home_explain">Opens Android settings so you can choose another home screen. This launcher stops being the home screen, but it is not uninstalled and you can turn it back on whenever you want.</string>
+    <string name="system_home_confirm">Android settings will open. Choose another home screen there.</string>
+    <string name="ok">OK</string>
+    <string name="settings_applied_text">Text size: %1$s.</string>
+    <string name="settings_applied_contrast">Contrast: %1$s.</string>
+    <string name="settings_applied_columns">%1$d buttons per row.</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <string name="manage_title">Arrange and hide</string>
+    <string name="manage_explain">Tap an application to change its position on its page or to hide it. Hidden applications appear neither on the pages nor in the full list.</string>
+    <string name="state_visible">Visible, not on any page</string>
+    <string name="state_hidden">Hidden</string>
+    <string name="act_pin">Put on…?</string>
+    <string name="act_unpin">Remove from this page</string>
+    <string name="act_up">Move up</string>
+    <string name="act_down">Move down</string>
+    <string name="act_hide">Hide</string>
+    <string name="act_show">Show</string>
+    <string name="moved_up">%1$s moved up on page %2$s.</string>
+    <string name="moved_down">%1$s moved down on page %2$s.</string>
+    <string name="pinned_announce">%1$s added to page %2$s.</string>
+    <string name="shown_announce">%1$s visible again.</string>
+
+    <string name="setup_title">First-time setup</string>
+    <string name="setup_step">Step %1$d of %2$d.</string>
+    <string name="setup_step_title">Step %1$d of %2$d. %3$s</string>
+    <string name="setup_welcome_title">Welcome to Argi Launcher</string>
+    <string name="setup_welcome_body">This assistant gets the phone ready in four questions. Everything you choose here can be changed later in Settings. Every time you change something, I will say it out loud.</string>
+    <string name="setup_start">Start</string>
+    <string name="setup_columns_title">How many buttons per row?</string>
+    <string name="setup_columns_body">Fewer buttons per row make each button bigger. You can change it later in Settings.</string>
+    <string name="setup_text_title">What text size?</string>
+    <string name="setup_text_body">Text gets bigger across the whole application. You can change it later in Settings.</string>
+    <string name="setup_contrast_title">What contrast?</string>
+    <string name="setup_contrast_body">Choose the colours you see best. You can change it later in Settings.</string>
+    <string name="setup_role_title">Make it your home screen</string>
+    <string name="setup_role_body">For this launcher to appear when you turn the phone on, it has to be the home screen. Press the button and confirm on the Android screen. If you do not do it now, you can turn it on later from the launcher itself.</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_prev">Previous</string>
+    <string name="setup_finish">Finish</string>
+    <string name="setup_role_button">Set as home screen</string>
+    <string name="setup_role_done">It is your home screen now.</string>
+    <string name="preview_label">Example</string>
+
+    <string name="page_default_name">Main</string>
+    <string name="nav_go_to">Go to %1$s</string>
+    <string name="nav_back_to">Back to %1$s</string>
+    <plurals name="page_announce">
+        <item quantity="one">%1$s, page %2$d of %3$d. %4$d button.</item>
+        <item quantity="other">%1$s, page %2$d of %3$d. %4$d buttons.</item>
+    </plurals>
+    <string name="page_announce_empty">%1$s, page %2$d of %3$d. No applications.</string>
+    <plurals name="argi_added">
+        <item quantity="one">%1$d Argi application added to %2$s.</item>
+        <item quantity="other">%1$d Argi applications added to %2$s.</item>
+    </plurals>
+    <string name="page_empty">This page has no applications yet. You can add them in Settings, under Arrange and hide apps.</string>
+    <string name="action_remove_step">Remove this step button</string>
+    <string name="step_removed">%1$s will still be reachable from Settings, under Home pages.</string>
+    <string name="section_pages">Home pages</string>
+    <string name="open_pages">Pages: create, rename, arrange and delete</string>
+    <string name="pages_title">Home pages</string>
+    <string name="pages_explain">The home screen can have several pages. Each page has a name and its own buttons. Every page after the first starts with a button back to the previous one. Every page can end with a button to the next one.</string>
+    <string name="page_create">Create a new page</string>
+    <plurals name="page_row_state">
+        <item quantity="one">Page %1$d of %2$d, %3$d application</item>
+        <item quantity="other">Page %1$d of %2$d, %3$d applications</item>
+    </plurals>
+    <string name="act_open_page">Open this page</string>
+    <string name="act_rename">Rename</string>
+    <string name="act_delete_page">Delete</string>
+    <string name="page_delete_confirm">The applications on %1$s will go to the previous page. Nothing is lost.</string>
+    <string name="page_moved_up">Page %1$s moved up.</string>
+    <string name="page_moved_down">Page %1$s moved down.</string>
+    <string name="page_deleted">%1$s deleted. Its applications are on %2$s.</string>
+    <string name="page_first_cannot_delete">The first page cannot be deleted. You can move another page up and delete that one.</string>
+    <string name="page_renamed">Page renamed to %1$s.</string>
+    <string name="page_created">Page %1$s created.</string>
+    <string name="page_created_with_button">Page %1$s created. The button to go to it is on %2$s.</string>
+    <string name="page_created_no_slot">Page %1$s created. There is no free slot on %2$s for the step button, so you will reach it from Settings, under Home pages.</string>
+    <string name="page_created_without_button">Page %1$s created without a step button. You will reach it from Settings, under Home pages.</string>
+    <string name="page_create_title">New page</string>
+    <string name="page_create_body">Give the page a name. Then choose whether the previous page gets a button to come here.</string>
+    <string name="page_name_label">Name of the new page</string>
+    <string name="page_name_hint">Name</string>
+    <string name="page_default_numbered">Page %1$d</string>
+    <string name="page_create_question">Do you want a button on %1$s to go to the new page?</string>
+    <string name="page_create_yes">Yes, put the button</string>
+    <string name="page_create_no">No, create it without the button</string>
+    <string name="page_create_confirm">Create</string>
+    <string name="state_on_page">On %1$s, position %2$d</string>
+    <string name="pin_choose_page">Which page?</string>
+    <string name="page_full">That page has no free slot.</string>
+    <string name="renamed_title">New name</string>
+
+    <string name="keepalive_battery">Battery: let the app keep working</string>
+    <string name="keepalive_autostart">Autostart: let the app start by itself</string>
+    <string name="keepalive_battery_opening">Opening the battery settings of the phone.</string>
+    <string name="keepalive_autostart_opening">Opening the autostart settings.</string>
+    <string name="section_keepalive">Keep the phone from putting the app to sleep</string>
+    <string name="keepalive_state_battery">Battery without restrictions: %1$s</string>
+    <string name="keepalive_state_autostart">Autostart screen on this phone: %1$s</string>
+    <string name="state_yes">yes</string>
+    <string name="state_no">no</string>
+    <string name="license_title">License</string>
+    <string name="license_home_notice">The Argi App Suite trial has ended. Activate the license to keep using it.</string>
+    <string name="license_expired">Your trial has ended: %1$s. Activate the license to keep using Argi App Suite.</string>
+    <string name="license_tampered">I could not verify this copy. The trial or license file may be damaged, or someone changed it. Write to me and we will sort it out.</string>
+    <string name="license_signature_bad">This copy of Argi Launcher is not signed by Argi Soft Technology, so I cannot confirm it is the original. Install the original app.</string>
+    <string name="license_not_configured">This is a development build: it does not have the license key yet, so it cannot activate anything. Everything else works.</string>
+    <string name="license_active">License active. Thank you.</string>
+    <string name="license_active_until">License active. It expires in %1$d days.</string>
+    <string name="license_remaining_days">%1$d days and %2$d hours of trial left.</string>
+    <string name="license_remaining_hours">%1$d hours and %2$d minutes of trial left.</string>
+    <string name="license_code_title">Your request code</string>
+    <string name="license_code_explain">This code belongs to this phone. It is what I need to make your license. It never changes, so you can keep it.</string>
+    <string name="license_code_label">Request code: %1$s</string>
+    <string name="license_copy">Copy the code</string>
+    <string name="license_copied">Code copied: %1$s</string>
+    <string name="license_activate_title">Activate the license</string>
+    <string name="license_activate_explain">When the key arrives on WhatsApp, copy it, come back here and press Paste and activate license. No internet needed: the key is checked on the phone itself.</string>
+    <string name="license_field_label">Activation key</string>
+    <string name="license_field_hint">Paste the key you received here</string>
+    <string name="license_paste">Paste and activate license</string>
+    <string name="license_clipboard_empty">Nothing is copied. Copy the key from the message and try again.</string>
+    <string name="license_pasted">Key pasted. Checking.</string>
+    <string name="license_activate">Activate the typed key</string>
+    <string name="license_activated">License activated. Thank you.</string>
+    <string name="license_invalid">That key is not valid. It may have been copied incomplete: copy the whole key and try again.</string>
+    <string name="license_wrong_device">That key belongs to another phone. Ask me for one with your request code.</string>
+    <string name="license_code_expired">That key has expired. Ask me for a new one.</string>
+    <string name="license_field_empty">There is no key written. Paste the key or type it.</string>
+    <string name="license_whatsapp_to">Ask for the license on WhatsApp at %1$s</string>
+    <string name="license_whatsapp_missing">Activation through WhatsApp is not set up in this version yet. In the meantime, send me your request code and I will send you the key.</string>
+    <string name="license_whatsapp_message">Hello. I want to activate Argi App Suite. I am writing from %1$s. My request code is %2$s</string>
+    <string name="license_whatsapp_failed">I could not find WhatsApp on this phone.</string>
+    <string name="license_offline">The license is checked on the phone, with no internet and no servers. That is why it works even without data.</string>
+    <string name="license_thanks">Thank you for trusting Argi Soft Technology.</string>
+    <string name="section_license">License</string>
+    <string name="license_open">Open the license</string>
+    <string name="license_unavailable">I could not load the license module in this version. This copy may not be compatible with this phone. Write to me and we will look into it.</string>
+    <plurals name="license_remaining_minutes_seconds">
+        <item quantity="one">%1$d minute and %2$d seconds left.</item>
+        <item quantity="other">%1$d minutes and %2$d seconds left.</item>
+    </plurals>
+    <plurals name="license_remaining_minutes">
+        <item quantity="one">%d minute of trial left.</item>
+        <item quantity="other">%d minutes of trial left.</item>
+    </plurals>
+    <plurals name="license_remaining_seconds">
+        <item quantity="one">%d second of trial left.</item>
+        <item quantity="other">%d seconds of trial left.</item>
+    </plurals>
+    <plurals name="license_duration_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="license_duration_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+</resources>

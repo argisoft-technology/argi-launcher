@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Argi Launcher</string>
+    <string name="version_name" translatable="false">1.7</string>
+
+    <string name="home_title">Inicio</string>
+    <string name="home_all_apps">Todas las apps</string>
+    <string name="home_settings">Ajustes</string>
+    <string name="role_not_default">Este lanzador todavía no es tu pantalla de inicio.</string>
+    <string name="role_activate">Activar como pantalla de inicio</string>
+    <string name="role_activated">Argi Launcher es tu pantalla de inicio.</string>
+    <string name="open_failed">No se pudo abrir %1$s.</string>
+
+    <string name="action_hide">Ocultar esta aplicación</string>
+    <string name="action_unpin">Quitar de esta página</string>
+    <string name="cancel">Cancelar</string>
+    <string name="hidden_announce">%1$s oculta. Ya no aparece en ninguna pantalla. Puedes volver a mostrarla en Ajustes.</string>
+    <string name="hidden_page_announce">%1$s oculta. Ya no aparece en ninguna pantalla, tampoco en %2$s. Puedes volver a mostrarla en Ajustes.</string>
+    <string name="unpinned_announce">%1$s quitada de las pantallas.</string>
+    <string name="unpinned_page_announce">%1$s quitada de la pantalla %2$s.</string>
+    <string name="home_full">Esta página ya tiene doce botones, que es el máximo. Quita uno antes de añadir otro.</string>
+    <string name="row_description">%1$s, %2$s</string>
+
+    <string name="all_apps_title">Todas las aplicaciones</string>
+    <string name="search_hint">Buscar por letra o nombre</string>
+    <string name="search_label">Buscar aplicación</string>
+    <string name="clear_search">Limpiar búsqueda</string>
+    <plurals name="count_apps">
+        <item quantity="one">%1$d aplicación</item>
+        <item quantity="other">%1$d aplicaciones</item>
+    </plurals>
+    <string name="count_none">Ninguna aplicación coincide con la búsqueda</string>
+    <string name="back">Volver</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="section_text">Tamaño del texto</string>
+    <string name="text_normal">Normal</string>
+    <string name="text_large">Grande</string>
+    <string name="text_huge">Muy grande</string>
+    <string name="section_contrast">Contraste</string>
+    <string name="contrast_light">Fondo claro, letras negras</string>
+    <string name="contrast_dark">Fondo negro, letras blancas</string>
+    <string name="contrast_high">Alto contraste, fondo negro y letras amarillas</string>
+    <string name="section_columns">Botones por fila</string>
+    <string name="columns_2">2 botones por fila</string>
+    <string name="columns_3">3 botones por fila</string>
+    <string name="columns_4">4 botones por fila</string>
+    <string name="section_order">Orden y visibilidad de las aplicaciones</string>
+    <string name="open_manage">Ordenar y ocultar aplicaciones</string>
+    <string name="section_system">Pantalla de inicio del sistema</string>
+    <string name="system_home_button">Volver al inicio del sistema</string>
+    <string name="system_home_explain">Abre los ajustes de Android para que elijas otra pantalla de inicio. Este lanzador deja de ser el inicio, pero no se desinstala y puedes volver a activarlo cuando quieras.</string>
+    <string name="system_home_confirm">Se van a abrir los ajustes de Android. Elige allí otra pantalla de inicio.</string>
+    <string name="ok">Aceptar</string>
+    <string name="settings_applied_text">Tamaño del texto: %1$s.</string>
+    <string name="settings_applied_contrast">Contraste: %1$s.</string>
+    <string name="settings_applied_columns">%1$d botones por fila.</string>
+    <string name="settings_version">Versión %1$s</string>
+
+    <string name="manage_title">Ordenar y ocultar</string>
+    <string name="manage_explain">Toca una aplicación para cambiar su posición en su página o para ocultarla. Las aplicaciones ocultas no aparecen ni en las páginas ni en la lista completa.</string>
+    <string name="state_visible">Visible, fuera de las pantallas</string>
+    <string name="state_hidden">Oculta</string>
+    <string name="act_pin">¿Poner en…?</string>
+    <string name="act_unpin">Quitar de esta página</string>
+    <string name="act_up">Subir</string>
+    <string name="act_down">Bajar</string>
+    <string name="act_hide">Ocultar</string>
+    <string name="act_show">Mostrar</string>
+    <string name="moved_up">%1$s subida en la pantalla %2$s.</string>
+    <string name="moved_down">%1$s bajada en la pantalla %2$s.</string>
+    <string name="pinned_announce">%1$s añadida a la pantalla %2$s.</string>
+    <string name="shown_announce">%1$s visible otra vez.</string>
+
+    <string name="setup_title">Configuración inicial</string>
+    <string name="setup_step">Paso %1$d de %2$d.</string>
+    <string name="setup_step_title">Paso %1$d de %2$d. %3$s</string>
+    <string name="setup_welcome_title">Bienvenido a Argi Launcher</string>
+    <string name="setup_welcome_body">Este asistente deja el teléfono listo en cuatro preguntas. Todo lo que elijas aquí se puede cambiar después en Ajustes. Cada vez que cambies algo, te lo diré en voz alta.</string>
+    <string name="setup_start">Empezar</string>
+    <string name="setup_columns_title">¿Cuántos botones por fila?</string>
+    <string name="setup_columns_body">Menos botones por fila hacen cada botón más grande. Puedes cambiarlo después en Ajustes.</string>
+    <string name="setup_text_title">¿Qué tamaño de letra?</string>
+    <string name="setup_text_body">El texto se hace más grande en toda la aplicación. Puedes cambiarlo después en Ajustes.</string>
+    <string name="setup_contrast_title">¿Qué contraste?</string>
+    <string name="setup_contrast_body">Elige los colores que mejor veas. Puedes cambiarlo después en Ajustes.</string>
+    <string name="setup_role_title">Ponlo como pantalla de inicio</string>
+    <string name="setup_role_body">Para que este lanzador aparezca al encender el teléfono, tiene que ser la pantalla de inicio. Pulsa el botón y confirma en la pantalla de Android. Si no lo haces ahora, puedes activarlo más tarde desde el propio lanzador.</string>
+    <string name="setup_next">Siguiente</string>
+    <string name="setup_prev">Anterior</string>
+    <string name="setup_finish">Terminar</string>
+    <string name="setup_role_button">Activar como pantalla de inicio</string>
+    <string name="setup_role_done">Ya es tu pantalla de inicio.</string>
+    <string name="preview_label">Ejemplo</string>
+
+    <string name="page_default_name">Principal</string>
+    <string name="nav_go_to">Ir a %1$s</string>
+    <string name="nav_back_to">Volver a %1$s</string>
+    <plurals name="page_announce">
+        <item quantity="one">%1$s, página %2$d de %3$d. %4$d botón.</item>
+        <item quantity="other">%1$s, página %2$d de %3$d. %4$d botones.</item>
+    </plurals>
+    <string name="page_announce_empty">%1$s, página %2$d de %3$d. Sin aplicaciones.</string>
+    <plurals name="argi_added">
+        <item quantity="one">%1$d aplicación de Argi añadida a %2$s.</item>
+        <item quantity="other">%1$d aplicaciones de Argi añadidas a %2$s.</item>
+    </plurals>
+    <string name="page_empty">Esta página todavía no tiene aplicaciones. Puedes añadirlas en Ajustes, en Ordenar y ocultar aplicaciones.</string>
+    <string name="action_remove_step">Quitar este botón de paso</string>
+    <string name="step_removed">A %1$s se podrá llegar desde Ajustes, en Pantallas del inicio.</string>
+    <string name="section_pages">Pantallas del inicio</string>
+    <string name="open_pages">Pantallas: crear, renombrar, ordenar y borrar</string>
+    <string name="pages_title">Pantallas del inicio</string>
+    <string name="pages_explain">El inicio puede tener varias pantallas. Cada pantalla tiene un nombre y sus propios botones. Toda pantalla que no sea la primera empieza con un botón para volver a la anterior. Toda pantalla puede terminar con un botón para ir a la siguiente.</string>
+    <string name="page_create">Crear pantalla nueva</string>
+    <plurals name="page_row_state">
+        <item quantity="one">Página %1$d de %2$d, %3$d aplicación</item>
+        <item quantity="other">Página %1$d de %2$d, %3$d aplicaciones</item>
+    </plurals>
+    <string name="act_open_page">Abrir esta página</string>
+    <string name="act_rename">Renombrar</string>
+    <string name="act_delete_page">Borrar</string>
+    <string name="page_delete_confirm">Las aplicaciones de %1$s pasan a la página anterior. No se pierde ninguna.</string>
+    <string name="page_moved_up">Página %1$s subida.</string>
+    <string name="page_moved_down">Página %1$s bajada.</string>
+    <string name="page_deleted">%1$s borrada. Sus aplicaciones están en %2$s.</string>
+    <string name="page_first_cannot_delete">La primera página no se puede borrar. Puedes subir otra página y borrar esa.</string>
+    <string name="page_renamed">Página renombrada: %1$s.</string>
+    <string name="page_created">Pantalla %1$s creada.</string>
+    <string name="page_created_with_button">Pantalla %1$s creada. El botón para ir a ella está en %2$s.</string>
+    <string name="page_created_no_slot">Pantalla %1$s creada. No hay hueco en %2$s para el botón de paso, así que podrás llegar a ella desde Ajustes, en Pantallas del inicio.</string>
+    <string name="page_created_without_button">Pantalla %1$s creada sin botón de paso. Podrás llegar a ella desde Ajustes, en Pantallas del inicio.</string>
+    <string name="page_create_title">Pantalla nueva</string>
+    <string name="page_create_body">Ponle nombre a la pantalla. Después elige si la página anterior recibe un botón para venir aquí.</string>
+    <string name="page_name_label">Nombre de la nueva pantalla</string>
+    <string name="page_name_hint">Nombre</string>
+    <string name="page_default_numbered">Página %1$d</string>
+    <string name="page_create_question">¿Quieres un botón en %1$s para ir a la pantalla nueva?</string>
+    <string name="page_create_yes">Sí, poner el botón</string>
+    <string name="page_create_no">No, crearla sin el botón</string>
+    <string name="page_create_confirm">Crear</string>
+    <string name="state_on_page">En %1$s, posición %2$d</string>
+    <string name="pin_choose_page">¿En qué página?</string>
+    <string name="page_full">Esa página no tiene hueco libre.</string>
+    <string name="renamed_title">Nombre nuevo</string>
+
+    <string name="keepalive_battery">Batería: dejar que la app siga funcionando</string>
+    <string name="keepalive_autostart">Autoarranque: dejar que la app arranque sola</string>
+    <string name="keepalive_battery_opening">Abriendo los ajustes de batería del teléfono.</string>
+    <string name="keepalive_autostart_opening">Abriendo los ajustes de autoarranque.</string>
+    <string name="section_keepalive">Que el teléfono no duerma la app</string>
+    <string name="keepalive_state_battery">Batería sin restricciones: %1$s</string>
+    <string name="keepalive_state_autostart">Pantalla de autoarranque en este teléfono: %1$s</string>
+    <string name="state_yes">sí</string>
+    <string name="state_no">no</string>
+    <string name="license_title">Licencia</string>
+    <string name="license_home_notice">La prueba de Argi App Suite terminó. Activa la licencia para seguir usándola.</string>
+    <string name="license_expired">La prueba de %1$s terminó. Activa la licencia para seguir usando Argi App Suite.</string>
+    <string name="license_tampered">No pude comprobar esta copia. Puede que el archivo de la prueba o de la licencia se haya dañado, o que alguien lo haya cambiado. Escríbeme y lo arreglamos.</string>
+    <string name="license_signature_bad">Esta copia de Argi Launcher no está firmada por Argi Soft Technology, así que no puedo confirmar que sea la original. Instala la app original.</string>
+    <string name="license_not_configured">Esta es una versión de desarrollo: todavía no tiene la llave de licencias, así que no puede activar nada. Todo lo demás funciona.</string>
+    <string name="license_active">Licencia activa. Gracias.</string>
+    <string name="license_active_until">Licencia activa. Vence en %1$d días.</string>
+    <string name="license_remaining_days">Te quedan %1$d días y %2$d horas de prueba.</string>
+    <string name="license_remaining_hours">Te quedan %1$d horas y %2$d minutos de prueba.</string>
+    <string name="license_code_title">Tu código de solicitud</string>
+    <string name="license_code_explain">Este código es de este teléfono. Es el que necesito para hacerte la licencia. No cambia, así que puedes guardarlo.</string>
+    <string name="license_code_label">Código de solicitud: %1$s</string>
+    <string name="license_copy">Copiar el código</string>
+    <string name="license_copied">Código copiado: %1$s</string>
+    <string name="license_activate_title">Activar la licencia</string>
+    <string name="license_activate_explain">Cuando te llegue la clave por WhatsApp, cópiala, vuelve aquí y pulsa Pegar y activar licencia. No hace falta internet: la clave se comprueba en el propio teléfono.</string>
+    <string name="license_field_label">Clave de activación</string>
+    <string name="license_field_hint">Pega aquí la clave que te llegó</string>
+    <string name="license_paste">Pegar y activar licencia</string>
+    <string name="license_clipboard_empty">No hay nada copiado. Copia la clave del mensaje y vuelve a intentarlo.</string>
+    <string name="license_pasted">Clave pegada. Comprobando.</string>
+    <string name="license_activate">Activar la clave escrita</string>
+    <string name="license_activated">Licencia activada. Gracias.</string>
+    <string name="license_invalid">Esa clave no vale. Puede que se haya copiado incompleta: cópiala entera y vuelve a intentarlo.</string>
+    <string name="license_wrong_device">Esa clave es de otro teléfono. Pídeme una con tu código de solicitud.</string>
+    <string name="license_code_expired">Esa clave ya venció. Pídeme una nueva.</string>
+    <string name="license_field_empty">No hay ninguna clave escrita. Pega la clave o escríbela.</string>
+    <string name="license_whatsapp_to">Pedir la licencia por WhatsApp al %1$s</string>
+    <string name="license_whatsapp_missing">La activación por WhatsApp todavía no está configurada en esta versión. Mientras tanto, envíame tu código de solicitud y te mando la clave.</string>
+    <string name="license_whatsapp_message">Hola. Quiero activar Argi App Suite. Escribo desde %1$s. Mi código de solicitud es %2$s</string>
+    <string name="license_whatsapp_failed">No encontré WhatsApp en este teléfono.</string>
+    <string name="license_offline">La licencia se comprueba en el teléfono, sin internet y sin servidores. Por eso funciona aunque no tengas datos.</string>
+    <string name="license_thanks">Gracias por confiar en Argi Soft Technology.</string>
+    <string name="section_license">Licencia</string>
+    <string name="license_open">Ver la licencia</string>
+    <string name="license_unavailable">No pude cargar el módulo de licencias de esta versión. Puede que esta copia no sea compatible con este teléfono. Escríbeme y lo miramos.</string>
+    <plurals name="license_remaining_minutes_seconds">
+        <item quantity="one">Te queda %1$d minuto y %2$d segundos.</item>
+        <item quantity="other">Te quedan %1$d minutos y %2$d segundos.</item>
+    </plurals>
+    <plurals name="license_remaining_minutes">
+        <item quantity="one">Te queda %d minuto de prueba.</item>
+        <item quantity="other">Te quedan %d minutos de prueba.</item>
+    </plurals>
+    <plurals name="license_remaining_seconds">
+        <item quantity="one">Te queda %d segundo de prueba.</item>
+        <item quantity="other">Te quedan %d segundos de prueba.</item>
+    </plurals>
+    <plurals name="license_duration_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="license_duration_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+</resources>

@@ -1,0 +1,195 @@
+package com.argisofttechnology.argisecurity
+
+import android.content.Context
+import android.os.SystemClock
+import android.provider.Settings
+
+/**
+ * La cara que ve la app. Aqui no hay reglas: se pregunta al nucleo nativo y se traduce el
+ * resultado a algo que la pantalla pueda explicar.
+ */
+object LicenseManager {
+
+    const val STATUS_TRIAL = 0
+    const val STATUS_ACTIVE = 1
+    const val STATUS_EXPIRED = 2
+    const val STATUS_TAMPERED = 3
+    const val STATUS_NOT_CONFIGURED = 4
+    const val STATUS_INVALID_CODE = 5
+    const val STATUS_WRONG_DEVICE = 6
+    const val STATUS_CODE_EXPIRED = 7
+
+    enum class State {
+        /** Dentro del periodo de prueba. */
+        TRIAL,
+
+        /** Licencia valida. */
+        ACTIVE,
+
+        /** La prueba termino y no hay licencia. */
+        EXPIRED,
+
+        /** El registro guardado no es autentico: alguien lo toco. */
+        TAMPERED,
+
+        /** La app no esta firmada con el certificado de la suite. */
+        SIGNATURE_MISMATCH,
+
+        /** Esta compilacion no tiene llave publica: no se puede activar. */
+        NOT_CONFIGURED,
+
+        /** La libreria nativa no se pudo cargar: no se puede comprobar nada. */
+        UNAVAILABLE
+    }
+
+    data class Status(
+        val state: State,
+        val remainingMs: Long,
+        val expiresWallMs: Long,
+        val requestCode: String,
+        val trialMinutes: Int,
+        /** Hay llave publica en esta compilacion: se puede activar. */
+        val configured: Boolean = true
+    ) {
+        val isActive: Boolean get() = state == State.ACTIVE
+        val blocks: Boolean get() = state == State.EXPIRED || state == State.TAMPERED ||
+            state == State.SIGNATURE_MISMATCH || state == State.UNAVAILABLE
+    }
+
+    enum class Activation { OK, EMPTY, INVALID, WRONG_DEVICE, CODE_EXPIRED, NOT_CONFIGURED }
+
+    private var androidId: String = ""
+    private var certHash: String = ""
+    private var initialized = false
+
+    /** Duracion de la prueba en minutos. Es una constante de compilacion. */
+    fun trialMinutes(): Int = BuildConfig.ARGI_TRIAL_MINUTES
+
+    /** Un contacto de activación por WhatsApp. */
+    data class WhatsAppContact(val number: String, val name: String, val label: String)
+
+    /** Contactos configurados: ninguno, uno o dos. Lo que no tenga número no existe. */
+    fun whatsappContacts(): List<WhatsAppContact> = listOfNotNull(
+        contact(BuildConfig.ARGI_WA1_NUMBER, BuildConfig.ARGI_WA1_NAME, BuildConfig.ARGI_WA1_LABEL),
+        contact(BuildConfig.ARGI_WA2_NUMBER, BuildConfig.ARGI_WA2_NAME, BuildConfig.ARGI_WA2_LABEL)
+    )
+
+    private fun contact(number: String, name: String, label: String): WhatsAppContact? {
+        val limpio = number.filter { it.isDigit() }
+        if (limpio.isEmpty()) return null
+        return WhatsAppContact(limpio, name.trim(), label.trim())
+    }
+
+    /** Texto del precio, tal cual se lee. Vacio si no hay precio configurado. */
+    fun priceText(): String = BuildConfig.ARGI_PRICE_TEXT.trim()
+
+    /**
+     * El numero partido en grupos de tres, para que el lector de pantalla no lo lea como un
+     * numero enorme sino como grupos de digitos. El numero de verdad, el que se marca, no cambia.
+     */
+    fun spellNumber(number: String): String {
+        val digits = number.filter { it.isDigit() }
+        if (digits.length < 6) return number
+        val out = StringBuilder()
+        var i = 0
+        while (i < digits.length) {
+            if (i > 0) out.append(' ')
+            out.append(digits, i, minOf(i + 3, digits.length))
+            i += 3
+        }
+        return out.toString()
+    }
+
+    private fun ensureInit(context: Context) {
+        if (initialized) return
+        val app = context.applicationContext
+        androidId = runCatching {
+            Settings.Secure.getString(app.contentResolver, Settings.Secure.ANDROID_ID)
+        }.getOrNull().orEmpty()
+        certHash = SignatureCheck.certificateSha256(app, app.packageName)
+            ?: SignatureCheck.configuredFingerprint()
+        NativeCore.nativeInit(androidId, certHash)
+        initialized = true
+    }
+
+    /** Codigo de solicitud de este telefono, en la forma "A4F9-21B8". */
+    @Synchronized
+    fun requestCode(context: Context): String {
+        if (!NativeCore.available) return ""
+        ensureInit(context)
+        return NativeCore.nativeRequestCode(androidId)
+    }
+
+    @Synchronized
+    fun status(context: Context): Status {
+        val minutes = trialMinutes()
+        if (!NativeCore.available) {
+            return Status(State.UNAVAILABLE, 0L, 0L, "", minutes)
+        }
+        ensureInit(context)
+        val app = context.applicationContext
+        val code = NativeCore.nativeRequestCode(androidId)
+
+        if (SignatureCheck.check(app) == SignatureCheck.Result.MISMATCH) {
+            return Status(State.SIGNATURE_MISMATCH, 0L, 0L, code, minutes)
+        }
+        // La prueba corre igual aunque no haya llave publica: son dos cosas distintas. Sin llave
+        // solo no se puede activar, y la pantalla lo dice.
+        val configured = NativeCore.nativeConfigured()
+        val wall = System.currentTimeMillis()
+        val elapsed = SystemClock.elapsedRealtime()
+
+        val license = if (configured) LicenseStore.readLicense(app) else null
+        if (license != null) {
+            val info = NativeCore.nativeLicenseInfo(license, code, wall)
+            if (info[0] == STATUS_ACTIVE.toLong()) {
+                return Status(State.ACTIVE, 0L, info[1], code, minutes, configured)
+            }
+        }
+
+        var record = LicenseStore.readTrial(app)
+        if (record == null) {
+            record = NativeCore.nativeStartTrial(wall, elapsed)
+        }
+        val stepped = NativeCore.nativeStepTrial(record, wall, elapsed)
+        if (stepped.isEmpty()) {
+            return Status(State.TAMPERED, 0L, 0L, code, minutes, configured)
+        }
+        LicenseStore.writeTrial(app, stepped)
+        val info = NativeCore.nativeTrialInfo(stepped)
+        val state = if (info[0] == STATUS_TRIAL.toLong()) State.TRIAL else State.EXPIRED
+        return Status(state, info[1], 0L, code, minutes, configured)
+    }
+
+    @Synchronized
+    fun activate(context: Context, rawCode: String): Activation {
+        if (!NativeCore.available) return Activation.NOT_CONFIGURED
+        ensureInit(context)
+        val app = context.applicationContext
+        val code = NativeCore.nativeRequestCode(androidId)
+        val normalized = LicenseCode.normalize(rawCode)
+        if (normalized.isEmpty()) return Activation.EMPTY
+        if (!NativeCore.nativeConfigured()) return Activation.NOT_CONFIGURED
+
+        val wall = System.currentTimeMillis()
+        val record = NativeCore.nativeActivate(normalized, code, wall)
+        if (record.isNotEmpty()) {
+            LicenseStore.writeLicense(app, record)
+            return Activation.OK
+        }
+        return when (NativeCore.nativeActivateError(normalized, code, wall)) {
+            STATUS_WRONG_DEVICE -> Activation.WRONG_DEVICE
+            STATUS_CODE_EXPIRED -> Activation.CODE_EXPIRED
+            STATUS_NOT_CONFIGURED -> Activation.NOT_CONFIGURED
+            else -> Activation.INVALID
+        }
+    }
+
+    /** Prueba HMAC que se entrega a una app satelite. Solo la usan el proveedor y las satelite. */
+    @Synchronized
+    internal fun guardProof(context: Context, nonce: ByteArray, callerPackage: String,
+                            status: Int, remainingMs: Long): ByteArray {
+        ensureInit(context)
+        return NativeCore.nativeGuardProof(nonce, callerPackage, status, remainingMs)
+    }
+}

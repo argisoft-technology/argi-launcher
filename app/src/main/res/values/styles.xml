@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Estilo de los botones de la suite. En Argi Phone hereda de AppCompat; este lanzador no
+      usa AppCompat, asi que hereda del boton de Material del sistema. El color, el tamano de
+      letra y el contraste se aplican luego desde el codigo, con la paleta del usuario.
+    -->
+    <style name="ArgiButton" parent="@android:style/Widget.Material.Button">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:minHeight">96dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+</resources>

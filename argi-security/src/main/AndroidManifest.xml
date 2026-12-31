@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Permiso propio de nivel signature: solo lo tienen las apps firmadas con el mismo
+         certificado que Argi Launcher. Es la primera cerradura del proveedor. -->
+    <permission
+        android:name="com.argisofttechnology.argilauncher.permission.LICENCIA"
+        android:protectionLevel="signature" />
+
+    <application>
+        <provider
+            android:name="com.argisofttechnology.argisecurity.LicenciaContentProvider"
+            android:authorities="com.argisofttechnology.argilauncher.license"
+            android:exported="true"
+            android:permission="com.argisofttechnology.argilauncher.permission.LICENCIA" />
+    </application>
+</manifest>
