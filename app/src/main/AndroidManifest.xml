@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Para pedirle al telefono que no duerma la app: sin eso, en un MIUI con la
-         bateria restringida el sistema no la deja arrancar de fondo. -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-
     <!-- Para descargar las apps de la suite desde sus direcciones publicas. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -14,6 +10,12 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
+        <!-- Las apps de la suite, por nombre: hace falta para poder leer su firma una vez
+             instaladas y comprobar que son las nuestras. -->
+        <package android:name="com.argisofttechnology.argiphone" />
+        <package android:name="com.argisofttechnology.argisms" />
+        <package android:name="com.argisofttechnology.argialarm" />
+        <package android:name="com.argisofttechnology.arginotifications" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

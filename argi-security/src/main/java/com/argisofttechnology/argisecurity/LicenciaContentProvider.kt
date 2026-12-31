@@ -15,18 +15,6 @@ import java.security.SecureRandom
  * modo que solo lo alcanzan apps firmadas con el mismo certificado. Ademas se comprueba la huella
  * del que llama, y la respuesta va firmada con HMAC sobre el nonce que manda la app satelite, para
  * que no se pueda reutilizar una respuesta vieja ni inventarla.
- *
- * ESTE CONTRATO LO LEEN TAMBIEN LAS VERSIONES ANTIGUAS DE LAS APPS DE LA SUITE, Y NO SE PUEDEN
- * ACTUALIZAR TODAS A LA VEZ. Por eso:
- *
- * - ANADIR CLAVES NUEVAS AL BUNDLE: si. Una app vieja las ignora y sigue funcionando. Asi se
- *   anadio lo que necesitaba Argi Alarm.
- * - ANADIR O CAMBIAR VALORES DE ESTADO: no. Una app con un guardian anterior que reciba un numero
- *   de estado que no conoce lo lee como copia no verificada y se bloquea sola, en el telefono del
- *   cliente y no en el de uno. Solo se puede hacer publicando todas las apps a la vez, y avisando.
- *
- * Lo mismo vale para el estado que devuelve LicenseManager.status: sus numeros son parte de este
- * contrato.
  */
 class LicenciaContentProvider : ContentProvider() {
 

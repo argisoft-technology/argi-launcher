@@ -3,7 +3,6 @@ package com.argisofttechnology.argilauncher.keepalive
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -45,13 +44,15 @@ object KeepAlive {
         false
     }
 
-    /** La pantalla para que no se optimice la bateria de esta app. */
+    /**
+     * La pantalla para que no se optimice la bateria de esta app.
+     *
+     * Se abre la lista del sistema y se elige Argi a mano. No se pide el permiso
+     * REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, que es sensible y no hace falta: es un toque mas y
+     * el telefono no tiene que confiar en la app para nada.
+     */
     fun batteryIntent(context: Context): Intent? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
-        val request = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-        request.data = Uri.parse("package:" + context.packageName)
-        if (resolves(context, request)) return request
-        // Respaldo: la lista de apps, donde se elige a mano.
         val list = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
         return if (resolves(context, list)) list else null
     }

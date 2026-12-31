@@ -4,7 +4,7 @@ Lanzador de Android accesible para personas mayores, baja visión y personas cie
 lector de pantalla. Primera entrega de Argi App Suite.
 
 - Paquete: `com.argisofttechnology.argilauncher`
-- Versión: 1.7.8 (versionCode 16)
+- Versión: 1.7 (versionCode 8)
 - Mínimo: Android 6.0, API 23
 - Objetivo: Android 16, API 36
 - Desarrollador: Argi Soft Technology
@@ -144,16 +144,22 @@ Las pruebas corren con Robolectric, no en un teléfono.
 - Los iconos de la app son provisionales.
 - La firma es de depuración.
 
-## Reglas del contrato de licencias
+## Lo que viene de Google, con fecha
 
-El lanzador responde a las apps de la suite por el proveedor `LicenciaContentProvider`. Ese
-contrato lo leen tambien las versiones antiguas de las apps, que no se pueden actualizar todas a
-la vez en el telefono de un cliente:
+Son plazos, no opiniones. Conviene tenerlos hechos antes de que bloqueen.
 
-- **Anadir claves nuevas a la respuesta: si.** Una app vieja las ignora y sigue funcionando.
-- **Anadir o cambiar valores de estado: no.** Una app con un guardian anterior que reciba un
-  numero de estado que no conoce lo trata como copia no verificada y se bloquea sola. Solo se
-  puede hacer publicando todas las apps a la vez y avisando.
-
-Los numeros de estado de `LicenseManager.status` forman parte de ese mismo contrato.
+- **Play Protect clasifica como dañina cualquier app de fuera de Play que pueda instalar
+  paquetes.** Basta con declarar `REQUEST_INSTALL_PACKAGES`: el veredicto lo da el servidor de
+  Google, el analisis del telefono no lo cambia, la verificacion de desarrollador no lo evita y
+  las apelaciones no se contestan. Por eso la 1.7.8 no se pudo instalar. Comprobado en un caso
+  ajeno y reproducido: https://github.com/Gr33ndev/OpenAmpere/issues/608
+- **Desde el 30 de septiembre de 2026** los dispositivos certificados de Brasil, Indonesia,
+  Singapur y Tailandia solo instalan y actualizan apps registradas por un desarrollador
+  verificado; **en 2027 se extiende a todo el mundo**. El registro se hace en la consola de
+  Android, fuera de Play: cuenta limitada (20 dispositivos, sin identidad) o completa (con
+  identidad). https://support.google.com/android/answer/17065026
+- **Apps de fuera de una tienda con READ_SMS, RECEIVE_SMS, escucha de notificaciones o
+  accesibilidad** se bloquean automaticamente en los paises donde esa proteccion esta activa.
+  Argi SMS pide los tres permisos de SMS. Hoy no esta activa en Ecuador; se va extendiendo.
+  https://developers.google.com/android/play-protect/warning-dev-guidance
 
