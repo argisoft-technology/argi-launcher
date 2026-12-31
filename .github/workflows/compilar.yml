@@ -1,8 +1,8 @@
 name: Compilar APK
 
-# Compila el lanzador en cada push a main y deja el APK sin firmar y ya alineado
-# con zipalign, listo para entrar en ArgiFirma sin pasos intermedios.
-# No firma nada: la firma la hace Raúl en su equipo con su llave, que no está aquí.
+# Compila el lanzador en cada push a main, lo alinea, lo firma con la llave de Argi
+# y solo publica el artefacto si la firma y la alineación se comprueban antes.
+# La llave vive como secreto del repositorio y nunca se escribe en el código.
 
 on:
   push:
@@ -17,7 +17,7 @@ env:
 
 jobs:
   compilar:
-    name: APK sin firmar y alineado
+    name: APK firmado
     runs-on: ubuntu-latest
 
     steps:
@@ -45,7 +45,7 @@ jobs:
       - name: Compilar el APK de release sin firmar
         run: ./gradlew --no-daemon assembleRelease
 
-      - name: Alinear con zipalign y poner nombre con versión y compilación
+      - name: Alinear con zipalign y poner nombre
         id: nombre
         run: |
           set -e
@@ -54,34 +54,103 @@ jobs:
             echo "No se pudo leer versionName de app/build.gradle.kts" >&2
             exit 1
           fi
-          NOMBRE="ArgiLauncher-${VERSION}-b${GITHUB_RUN_NUMBER}-unsigned.apk"
+          NOMBRE="ArgiLauncher-${VERSION}-b${GITHUB_RUN_NUMBER}-firmado.apk"
+          ALINEADO="$RUNNER_TEMP/app-release-alineado.apk"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign" -P 16 -f 4 \
-            app/build/outputs/apk/release/app-release-unsigned.apk "$NOMBRE"
+            app/build/outputs/apk/release/app-release-unsigned.apk "$ALINEADO"
           echo "archivo=$NOMBRE" >> "$GITHUB_OUTPUT"
+          echo "alineado=$ALINEADO" >> "$GITHUB_OUTPUT"
 
-      - name: Comprobar alineación, arquitecturas y ausencia de firma
+      - name: Firmar con la llave de Argi
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ARGI_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ARGI_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ARGI_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ARGI_KEY_PASSWORD }}
+        run: |
+          set -e
+
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "Falta el secreto ARGI_KEYSTORE_BASE64: el almacén de llaves en base64." >&2
+            exit 1
+          fi
+          if [ -z "$KS_PASS" ]; then
+            echo "Falta el secreto ARGI_KEYSTORE_PASSWORD: la contraseña del almacén." >&2
+            exit 1
+          fi
+          if [ -z "$KEY_ALIAS" ]; then
+            echo "Falta el secreto ARGI_KEY_ALIAS: el alias de la llave dentro del almacén." >&2
+            exit 1
+          fi
+
+          # La llave de Argi no tiene contraseña propia: si el secreto de la llave está
+          # vacío o no existe, se usa la misma del almacén.
+          if [ -z "$KEY_PASS" ]; then
+            echo "ARGI_KEY_PASSWORD está vacío: se usa la contraseña del almacén."
+            KEY_PASS="$KS_PASS"
+          fi
+          export KEY_PASS_RESUELTA="$KEY_PASS"
+
+          KS="$RUNNER_TEMP/argi.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          chmod 600 "$KS"
+
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
+          APK="${{ steps.nombre.outputs.archivo }}"
+          LOG="$RUNNER_TEMP/firma.log"
+
+          set +e
+          "$APKSIGNER" sign \
+            --ks "$KS" \
+            --ks-pass env:KS_PASS \
+            --ks-key-alias "$KEY_ALIAS" \
+            --key-pass env:KEY_PASS_RESUELTA \
+            --out "$APK" \
+            "${{ steps.nombre.outputs.alineado }}" > "$LOG" 2>&1
+          RC=$?
+          set -e
+          rm -f "$KS"
+
+          if [ $RC -ne 0 ]; then
+            cat "$LOG" >&2
+            echo "" >&2
+            echo "FALLÓ LA FIRMA." >&2
+            echo "Si el mensaje habla de la contraseña de la llave, del alias o de una llave que no existe, revisa ARGI_KEY_PASSWORD y ARGI_KEY_ALIAS." >&2
+            echo "Si habla de la contraseña del almacén o de que no se pudo abrir, revisa ARGI_KEYSTORE_PASSWORD y ARGI_KEYSTORE_BASE64." >&2
+            exit 1
+          fi
+          echo "Firmado."
+
+      - name: Comprobar firma, huella y alineación antes de publicar
         run: |
           set -e
           APK="${{ steps.nombre.outputs.archivo }}"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
 
-          echo "=== zipalign ==="
-          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$APK" | tail -3
+          echo "=== apksigner verify ==="
+          "$APKSIGNER" verify --print-certs "$APK" | tee "$RUNNER_TEMP/verify.log"
 
-          echo "=== arquitecturas con código nativo ==="
+          ESPERADA=$(grep -oP 'argi\.signature\.sha256=\K[0-9a-fA-F]{64}' argi-license.properties | tr 'a-f' 'A-F')
+          REAL=$(grep -oP 'Signer #1 certificate SHA-256 digest: \K[0-9a-fA-F]+' "$RUNNER_TEMP/verify.log" | tr 'a-f' 'A-F')
+
+          if [ -z "$ESPERADA" ]; then
+            echo "No se pudo leer la huella de argi-license.properties." >&2
+            exit 1
+          fi
+          if [ "$REAL" != "$ESPERADA" ]; then
+            echo "La huella del certificado no es la de argi-license.properties." >&2
+            echo "Esperada: $ESPERADA" >&2
+            echo "Firmada:  $REAL" >&2
+            echo "Con otra llave, el lanzador se bloquearía a sí mismo al abrir." >&2
+            exit 1
+          fi
+          echo "Huella correcta: $REAL"
+
+          echo "=== zipalign después de firmar ==="
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign" -c -P 16 4 "$APK"
+
+          echo "=== arquitecturas ==="
           unzip -l "$APK" | awk '{print $4}' | grep '^lib/' | cut -d/ -f2 | sort -u
-
-          echo "=== firma ==="
-          FIRMADOR="$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
-          [ -x "$FIRMADOR" ] || FIRMADOR="$(command -v apksigner)"
-          if [ -z "$FIRMADOR" ]; then
-            echo "No se encontró apksigner" >&2
-            exit 1
-          fi
-          if "$FIRMADOR" verify "$APK" > /dev/null 2>&1; then
-            echo "El APK viene firmado. No debe venir firmado." >&2
-            exit 1
-          fi
-          echo "Sin firma, como debe ser."
 
           echo "=== tamaño ==="
           ls -l "$APK"
