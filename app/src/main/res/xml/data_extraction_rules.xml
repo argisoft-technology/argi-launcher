@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lo mismo que backup_rules.xml, para Android 12 y siguientes, y también para la transferencia
+  directa entre teléfonos, que usa sus propias reglas.
+
+  Fuera de la copia: la carpeta argi, que es donde viven la prueba, el margen y la licencia.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="argi" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="argi" />
+    </device-transfer>
+</data-extraction-rules>

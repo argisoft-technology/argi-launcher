@@ -3,14 +3,19 @@ name: Compilar APK
 # Compila el lanzador en cada push a main, lo alinea, lo firma con la llave de Argi
 # y solo publica el artefacto si la firma y la alineación se comprueban antes.
 # La llave vive como secreto del repositorio y nunca se escribe en el código.
+#
+# Cuando se empuja una etiqueta que empieza por v, además publica el Release de esa
+# etiqueta con el APK firmado y con nombre limpio, que es lo que puede descargar
+# cualquiera sin cuenta de GitHub. En los push a main no toca Releases.
 
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   BUILD_TOOLS: "36.0.0"
@@ -60,6 +65,7 @@ jobs:
             app/build/outputs/apk/release/app-release-unsigned.apk "$ALINEADO"
           echo "archivo=$NOMBRE" >> "$GITHUB_OUTPUT"
           echo "alineado=$ALINEADO" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Firmar con la llave de Argi
         env:
@@ -156,10 +162,48 @@ jobs:
           ls -l "$APK"
           du -h "$APK"
 
-      - name: Guardar el APK
+      - name: Guardar el APK como artefacto
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.nombre.outputs.archivo }}
           path: ${{ steps.nombre.outputs.archivo }}
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publicar el Release de la etiqueta
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          ETIQUETA="$GITHUB_REF_NAME"
+          VERSION="${{ steps.nombre.outputs.version }}"
+          LIMPIO="ArgiLauncher-${VERSION}.apk"
+
+          # El adjunto del Release lleva nombre limpio: es el que ve el cliente al descargar.
+          cp "${{ steps.nombre.outputs.archivo }}" "$LIMPIO"
+
+          cat > "$RUNNER_TEMP/notas.md" <<'NOTAS'
+          Lanzador de Android accesible para personas mayores, baja visión y personas ciegas que usan
+          lector de pantalla. Primera entrega de Argi App Suite.
+
+          El APK va firmado y es para Android 6.0 en adelante, con código nativo para teléfonos de 32
+          y de 64 bits.
+
+          Todos los derechos reservados. Ver el archivo LICENSE del repositorio.
+          NOTAS
+
+          if gh release view "$ETIQUETA" > /dev/null 2>&1; then
+            echo "El Release $ETIQUETA ya existe: se actualiza el adjunto."
+            gh release edit "$ETIQUETA" --title "Argi Launcher $VERSION" --notes-file "$RUNNER_TEMP/notas.md"
+          else
+            gh release create "$ETIQUETA" \
+              --title "Argi Launcher $VERSION" \
+              --notes-file "$RUNNER_TEMP/notas.md"
+          fi
+
+          gh release upload "$ETIQUETA" "$LIMPIO" --clobber
+
+          echo "=== Release publicado ==="
+          gh release view "$ETIQUETA" --json url,assets \
+            --jq '.url, (.assets[] | "\(.name) \(.size) bytes")'

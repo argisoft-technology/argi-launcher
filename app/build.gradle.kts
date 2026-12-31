@@ -33,8 +33,8 @@ android {
         applicationId = "com.argisofttechnology.argilauncher"
         minSdk = 23
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.7.3"
+        versionCode = 12
+        versionName = "1.7.4"
         buildConfigField("String", "ARGI_PRICE_TEXT", lit(price))
         buildConfigField("int", "ARGI_TRIAL_MINUTES", "$trialMinutes")
         buildConfigField("String", "ARGI_SUITE_PHONE_URL", lit(suitePhoneUrl))

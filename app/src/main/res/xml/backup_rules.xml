@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copia de seguridad de Android hasta Android 11.
+
+  La carpeta argi guarda el registro de la prueba, el del margen y el de la licencia. Nada de eso
+  se copia: ni al restaurar en el mismo teléfono ni al pasar a otro. Un registro de licencia en
+  otro teléfono no sirve de nada (va atado al código de este), y aquí solo conseguiría que una
+  instalación nueva arrancara con el margen ya gastado.
+
+  Lo demás (páginas, estilo, si la configuración está hecha) sí se copia: eso es del cliente y le
+  ahorra volver a configurarlo.
+-->
+<full-backup-content>
+    <exclude domain="file" path="argi" />
+</full-backup-content>

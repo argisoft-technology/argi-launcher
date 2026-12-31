@@ -4,7 +4,7 @@ Lanzador de Android accesible para personas mayores, baja visión y personas cie
 lector de pantalla. Primera entrega de Argi App Suite.
 
 - Paquete: `com.argisofttechnology.argilauncher`
-- Versión: 1.7.3 (versionCode 11)
+- Versión: 1.7.4 (versionCode 12)
 - Mínimo: Android 6.0, API 23
 - Objetivo: Android 16, API 36
 - Desarrollador: Argi Soft Technology
@@ -144,6 +144,19 @@ La 1.7.3 lleva montado el sistema de licencias de Argi App Suite. Vive en el mó
 Los estados posibles están en `LicenseManager.State`: margen, prueba, activa, sin código todavía,
 vencida, registro manipulado, firma que no coincide, compilación sin llave pública y librería
 nativa que no carga. Los cuatro últimos, la prueba vencida y la falta de código bloquean la app.
+
+El margen se abre también cuando la app arranca ya configurada y sin licencia, no solo al
+terminar la configuración: si no, una instalación que llega sin registro se bloqueaba de golpe.
+
+## Copia de seguridad
+
+La carpeta `argi`, que es donde viven el registro de la prueba, el del margen y el de la licencia,
+queda fuera de la copia de seguridad y de la transferencia entre teléfonos, tanto en Android 11
+o anterior (`res/xml/backup_rules.xml`) como en Android 12 o posterior
+(`res/xml/data_extraction_rules.xml`). Un registro de licencia restaurado en otro teléfono no
+sirve de nada, porque va atado al código de este, y en una instalación nueva solo conseguiría
+arrancar con el margen ya gastado. Lo demás (páginas, estilo y si la configuración está hecha)
+sí se copia, para que el cliente no tenga que configurarlo otra vez.
 
 El módulo `argi-guard` es la otra mitad, la que usan las demás apps de la suite. Como el lanzador
 es el único que lleva la cuenta, una app satélite le pregunta a él. Si el lanzador no responde,

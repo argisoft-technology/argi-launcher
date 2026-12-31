@@ -248,6 +248,8 @@ object LicenseManager {
         val app = context.applicationContext
         if (LicenseStore.hasGrace(app)) return
         if (LicenseStore.readTrial(app) != null) return
+        // Con licencia no hace falta margen, y abrirlo no debe tocar nada de lo que ya hay.
+        if (LicenseStore.readLicense(app) != null) return
         val cap = trialMinutes().toLong() * 60_000L
         val concedido = GRACE_MINUTES * 60_000L
         val wall = System.currentTimeMillis()
