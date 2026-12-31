@@ -143,3 +143,17 @@ Las pruebas corren con Robolectric, no en un teléfono.
   comportamiento con TalkBack.
 - Los iconos de la app son provisionales.
 - La firma es de depuración.
+
+## Reglas del contrato de licencias
+
+El lanzador responde a las apps de la suite por el proveedor `LicenciaContentProvider`. Ese
+contrato lo leen tambien las versiones antiguas de las apps, que no se pueden actualizar todas a
+la vez en el telefono de un cliente:
+
+- **Anadir claves nuevas a la respuesta: si.** Una app vieja las ignora y sigue funcionando.
+- **Anadir o cambiar valores de estado: no.** Una app con un guardian anterior que reciba un
+  numero de estado que no conoce lo trata como copia no verificada y se bloquea sola. Solo se
+  puede hacer publicando todas las apps a la vez y avisando.
+
+Los numeros de estado de `LicenseManager.status` forman parte de ese mismo contrato.
+
