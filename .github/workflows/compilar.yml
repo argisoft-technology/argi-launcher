@@ -193,6 +193,23 @@ jobs:
           Todos los derechos reservados. Ver el archivo LICENSE del repositorio.
           NOTAS
 
+          # Las notas van sin la sangría del bloque de YAML.
+          sed -i 's/^          //' "$RUNNER_TEMP/notas.md"
+
+          # El sha256 va en el cuerpo del Release: es lo que permite comprobar que la
+          # descarga llegó intacta, sin tener que abrir el APK.
+          SHA256=$(sha256sum "$LIMPIO" | cut -d' ' -f1)
+          {
+            echo ""
+            echo "## Comprobación de la descarga"
+            echo ""
+            echo "SHA-256 del archivo \`$LIMPIO\`:"
+            echo ""
+            echo "\`\`\`"
+            echo "$SHA256  $LIMPIO"
+            echo "\`\`\`"
+          } >> "$RUNNER_TEMP/notas.md"
+
           if gh release view "$ETIQUETA" > /dev/null 2>&1; then
             echo "El Release $ETIQUETA ya existe: se actualiza el adjunto."
             gh release edit "$ETIQUETA" --title "Argi Launcher $VERSION" --notes-file "$RUNNER_TEMP/notas.md"
@@ -205,5 +222,6 @@ jobs:
           gh release upload "$ETIQUETA" "$LIMPIO" --clobber
 
           echo "=== Release publicado ==="
+          echo "SHA-256: $SHA256"
           gh release view "$ETIQUETA" --json url,assets \
             --jq '.url, (.assets[] | "\(.name) \(.size) bytes")'
