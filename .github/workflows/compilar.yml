@@ -152,6 +152,21 @@ jobs:
           fi
           echo "Huella correcta: $REAL"
 
+          # La huella tiene que estar DENTRO del APK firmado, no solo en el archivo del
+          # repositorio. Si el APK se compilo con otra huella, al actualizarse se bloquea a si
+          # mismo y el cliente se queda sin inicio. Con la compilacion de depuracion no salta,
+          # por eso se mira el APK firmado de verdad.
+          DENTRO=$(unzip -p "$APK" classes.dex classes2.dex 2>/dev/null | grep -oaP '[0-9A-Fa-f]{64}' | sort -u)
+          if ! printf '%s\n' "$DENTRO" | grep -qix "$REAL"; then
+            echo "La huella del certificado NO esta dentro del APK firmado." >&2
+            echo "Firmado con: $REAL" >&2
+            echo "Huellas de 64 digitos que lleva dentro:" >&2
+            printf '%s\n' "$DENTRO" >&2
+            echo "Publicarlo asi dejaria al cliente sin lanzador en cuanto se actualice." >&2
+            exit 1
+          fi
+          echo "La huella esta dentro del APK firmado."
+
           echo "=== zipalign después de firmar ==="
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/zipalign" -c -P 16 4 "$APK"
 
