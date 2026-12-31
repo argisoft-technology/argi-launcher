@@ -153,9 +153,14 @@
     <string name="keepalive_state_autostart">Pantalla de autoarranque en este teléfono: %1$s</string>
     <string name="state_yes">sí</string>
     <string name="state_no">no</string>
+    <string name="section_license">Licencia</string>
     <string name="license_title">Licencia</string>
-    <string name="license_home_notice">La prueba de Argi App Suite terminó. Activa la licencia para seguir usándola.</string>
-    <string name="license_expired">La prueba de %1$s terminó. Activa la licencia para seguir usando Argi App Suite.</string>
+    <string name="license_home_notice">Argi App Suite necesita su código para funcionar. Toca aquí.</string>
+    <string name="license_expired">La prueba terminó. Activa la licencia para seguir usando Argi App Suite.</string>
+    <string name="license_no_code">Todavía no tienes código de prueba. Escribe por WhatsApp a cualquiera de estos dos contactos con tu código de solicitud, y te lo mandan. En cuanto lo pegues, empiezan a contar los días de prueba.</string>
+    <string name="license_trial_ok">Código de prueba aceptado. La prueba empieza a contar ahora.</string>
+    <string name="license_trial_already">Ya hay una prueba en curso en este teléfono. Si quieres seguir usándola después, pide tu licencia.</string>
+    <string name="license_trial_expired">Ese código de prueba ya venció. Pídeme otro.</string>
     <string name="license_tampered">No pude comprobar esta copia. Puede que el archivo de la prueba o de la licencia se haya dañado, o que alguien lo haya cambiado. Escríbeme y lo arreglamos.</string>
     <string name="license_signature_bad">Esta copia de Argi Launcher no está firmada por Argi Soft Technology, así que no puedo confirmar que sea la original. Instala la app original.</string>
     <string name="license_not_configured">Esta es una versión de desarrollo: todavía no tiene la llave de licencias, así que no puede activar nada. Todo lo demás funciona.</string>
@@ -183,17 +188,13 @@
     <string name="license_field_empty">No hay ninguna clave escrita. Pega la clave o escríbela.</string>
     <string name="license_whatsapp_to">Pedir la licencia por WhatsApp al %1$s</string>
     <string name="license_whatsapp_missing">La activación por WhatsApp todavía no está configurada en esta versión. Mientras tanto, envíame tu código de solicitud y te mando la clave.</string>
-    <string name="license_whatsapp_message">Hola. Quiero activar Argi App Suite. Escribo desde %1$s. Mi código de solicitud es %2$s</string>
+    <string name="license_whatsapp_trial">Hola, quiero probar Argi Suite. Mi código de solicitud es: %1$s</string>
+    <string name="license_whatsapp_license">Hola, quiero activar Argi Suite. Mi código de solicitud es: %1$s</string>
     <string name="license_whatsapp_failed">No encontré WhatsApp en este teléfono.</string>
     <string name="license_offline">La licencia se comprueba en el teléfono, sin internet y sin servidores. Por eso funciona aunque no tengas datos.</string>
     <string name="license_thanks">Gracias por confiar en Argi Soft Technology.</string>
-    <string name="section_license">Licencia</string>
     <string name="license_open">Ver la licencia</string>
     <string name="license_unavailable">No pude cargar el módulo de licencias de esta versión. Puede que esta copia no sea compatible con este teléfono. Escríbeme y lo miramos.</string>
-    <plurals name="license_remaining_minutes_seconds">
-        <item quantity="one">Te queda %1$d minuto y %2$d segundos.</item>
-        <item quantity="other">Te quedan %1$d minutos y %2$d segundos.</item>
-    </plurals>
     <plurals name="license_remaining_minutes">
         <item quantity="one">Te queda %d minuto de prueba.</item>
         <item quantity="other">Te quedan %d minutos de prueba.</item>

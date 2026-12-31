@@ -9,8 +9,8 @@ object LicenseText {
     fun summary(context: Context, status: LicenseManager.Status): String = when (status.state) {
         LicenseManager.State.ACTIVE -> active(context, status)
         LicenseManager.State.TRIAL -> remaining(context, status.remainingMs)
-        LicenseManager.State.EXPIRED ->
-            context.getString(R.string.license_expired, duration(context, status.trialMinutes))
+        LicenseManager.State.NO_CODE -> context.getString(R.string.license_no_code)
+        LicenseManager.State.EXPIRED -> context.getString(R.string.license_expired)
         LicenseManager.State.TAMPERED -> context.getString(R.string.license_tampered)
         LicenseManager.State.SIGNATURE_MISMATCH -> context.getString(R.string.license_signature_bad)
         LicenseManager.State.NOT_CONFIGURED -> context.getString(R.string.license_not_configured)
@@ -39,16 +39,10 @@ object LicenseText {
                 hours.toInt(),
                 (totalMinutes % 60).toInt()
             )
-            totalMinutes >= 10 -> context.resources.getQuantityString(
+            totalMinutes >= 1 -> context.resources.getQuantityString(
                 R.plurals.license_remaining_minutes,
                 totalMinutes.toInt(),
                 totalMinutes.toInt()
-            )
-            totalMinutes >= 1 -> context.resources.getQuantityString(
-                R.plurals.license_remaining_minutes_seconds,
-                totalMinutes.toInt(),
-                totalMinutes.toInt(),
-                ((remainingMs / 1000L) % 60L).coerceAtLeast(0).toInt()
             )
             else -> {
                 val seconds = (remainingMs / 1000L).coerceAtLeast(0)

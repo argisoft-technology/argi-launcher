@@ -154,9 +154,14 @@
     <string name="keepalive_state_autostart">Autostart screen on this phone: %1$s</string>
     <string name="state_yes">yes</string>
     <string name="state_no">no</string>
+    <string name="section_license">License</string>
     <string name="license_title">License</string>
-    <string name="license_home_notice">The Argi App Suite trial has ended. Activate the license to keep using it.</string>
-    <string name="license_expired">Your trial has ended: %1$s. Activate the license to keep using Argi App Suite.</string>
+    <string name="license_home_notice">Argi App Suite needs its code to work. Tap here.</string>
+    <string name="license_expired">Your trial has ended. Activate the license to keep using Argi App Suite.</string>
+    <string name="license_no_code">You do not have a trial code yet. Write on WhatsApp to either of these two contacts with your request code and they will send it. As soon as you paste it, the trial days start counting.</string>
+    <string name="license_trial_ok">Trial code accepted. The trial starts counting now.</string>
+    <string name="license_trial_already">There is already a trial running on this phone. If you want to keep using it afterwards, ask for your license.</string>
+    <string name="license_trial_expired">That trial code has expired. Ask me for another one.</string>
     <string name="license_tampered">I could not verify this copy. The trial or license file may be damaged, or someone changed it. Write to me and we will sort it out.</string>
     <string name="license_signature_bad">This copy of Argi Launcher is not signed by Argi Soft Technology, so I cannot confirm it is the original. Install the original app.</string>
     <string name="license_not_configured">This is a development build: it does not have the license key yet, so it cannot activate anything. Everything else works.</string>
@@ -184,17 +189,13 @@
     <string name="license_field_empty">There is no key written. Paste the key or type it.</string>
     <string name="license_whatsapp_to">Ask for the license on WhatsApp at %1$s</string>
     <string name="license_whatsapp_missing">Activation through WhatsApp is not set up in this version yet. In the meantime, send me your request code and I will send you the key.</string>
-    <string name="license_whatsapp_message">Hello. I want to activate Argi App Suite. I am writing from %1$s. My request code is %2$s</string>
+    <string name="license_whatsapp_trial">Hello, I want to try Argi Suite. My request code is: %1$s</string>
+    <string name="license_whatsapp_license">Hello, I want to activate Argi Suite. My request code is: %1$s</string>
     <string name="license_whatsapp_failed">I could not find WhatsApp on this phone.</string>
     <string name="license_offline">The license is checked on the phone, with no internet and no servers. That is why it works even without data.</string>
     <string name="license_thanks">Thank you for trusting Argi Soft Technology.</string>
-    <string name="section_license">License</string>
     <string name="license_open">Open the license</string>
     <string name="license_unavailable">I could not load the license module in this version. This copy may not be compatible with this phone. Write to me and we will look into it.</string>
-    <plurals name="license_remaining_minutes_seconds">
-        <item quantity="one">%1$d minute and %2$d seconds left.</item>
-        <item quantity="other">%1$d minutes and %2$d seconds left.</item>
-    </plurals>
     <plurals name="license_remaining_minutes">
         <item quantity="one">%d minute of trial left.</item>
         <item quantity="other">%d minutes of trial left.</item>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="argi_lock_title">Argi Suite está bloqueada</string>
+    <string name="argi_lock_expired">La prueba de %1$s terminó. Abre Argi Launcher, entra en Ajustes, Licencia, y activa tu licencia. Se puede activar desde este mismo teléfono, en menos de un minuto.</string>
+    <string name="argi_lock_no_code">Argi Suite todavía no tiene su código de prueba en este teléfono. Abre Argi Launcher, entra en Ajustes, Licencia, pide el código por WhatsApp y pégalo. Empieza a contar en cuanto lo pegues.</string>
+    <string name="argi_lock_tampered">Esta copia no se pudo comprobar. Argi Launcher dice que la licencia no es de este teléfono, o que esta app no se instaló como parte de Argi Suite. Abre Argi Launcher para ver el detalle.</string>
+    <string name="argi_lock_not_configured">Esta es una versión de desarrollo: todavía no tiene la llave de licencias, así que no puede confirmar nada. La app funcionará en cuanto se ponga la llave.</string>
+    <string name="argi_lock_launcher_missing">Argi Launcher no está instalado en este teléfono. Es la app que guarda la licencia de toda la suite. Instálalo, activa la licencia y vuelve.</string>
+    <string name="argi_lock_launcher_mismatch">El Argi Launcher que hay instalado en este teléfono no es el de Argi Soft Technology. Desinstálalo e instala el original.</string>
+    <string name="argi_lock_unreachable">Argi Launcher no respondió. Ábrelo una vez y vuelve a intentarlo.</string>
+    <string name="argi_lock_open_launcher">Abrir Argi Launcher</string>
+    <string name="argi_lock_download">Descargar Argi Launcher</string>
+    <string name="argi_lock_retry">Volver a comprobar</string>
+    <string name="argi_lock_close">Cerrar</string>
+    <string name="argi_lock_still">Sigue bloqueada. Abre Argi Launcher para activar la licencia.</string>
+    <plurals name="argi_lock_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="argi_lock_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+</resources>

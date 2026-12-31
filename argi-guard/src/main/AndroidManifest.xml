@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Para poder preguntar por Argi Launcher en Android 11 y posteriores. -->
+    <queries>
+        <package android:name="com.argisofttechnology.argilauncher" />
+    </queries>
+
+    <!-- Permiso de nivel signature: solo lo concede el sistema a apps firmadas con el mismo
+         certificado que Argi Launcher. -->
+    <uses-permission android:name="com.argisofttechnology.argilauncher.permission.LICENCIA" />
+
+    <application>
+        <activity
+            android:name="com.argisofttechnology.argisecurity.guard.ArgiLockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="@string/argi_lock_title" />
+    </application>
+</manifest>

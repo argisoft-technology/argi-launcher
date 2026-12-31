@@ -2,6 +2,7 @@ package com.argisofttechnology.argilauncher
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -10,6 +11,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.widget.LinearLayout
+import com.argisofttechnology.argisecurity.LicenseManager
 
 /**
  * Base comun: paleta, fondo, margenes del sistema (barra de estado, de navegacion y recorte de
@@ -20,6 +22,44 @@ open class BaseActivity : Activity() {
 
     protected lateinit var palette: Palette
     protected lateinit var root: LinearLayout
+
+    /**
+     * El plazo no espera a que la persona cierre la app: si la prueba se acaba con una pantalla
+     * abierta, la pantalla de licencia aparece encima en el acto. Se mira como mucho una vez por
+     * minuto, y la ultima mirada cae justo en el momento en que se acaba.
+     */
+    private val vigilante = object : Runnable {
+        override fun run() {
+            if (this@BaseActivity is LicenseActivity) {
+                root.postDelayed(this, 60_000L)
+                return
+            }
+            val status = LicenseManager.status(this@BaseActivity)
+            if (status.blocks) {
+                startActivity(Intent(this@BaseActivity, LicenseActivity::class.java))
+                return
+            }
+            val espera = if (status.state == LicenseManager.State.TRIAL) {
+                (status.remainingMs + 250L).coerceIn(1_000L, 60_000L)
+            } else {
+                60_000L
+            }
+            root.postDelayed(this, espera)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::root.isInitialized) {
+            root.removeCallbacks(vigilante)
+            root.postDelayed(vigilante, 60_000L)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::root.isInitialized) root.removeCallbacks(vigilante)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

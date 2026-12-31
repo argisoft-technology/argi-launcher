@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -188,17 +189,35 @@ class LicenseActivity : BaseActivity() {
             val contactos = LicenseManager.whatsappContacts()
             if (contactos.isNotEmpty()) {
                 contactos.forEach { contacto ->
-                    val etiqueta = contacto.label.ifBlank {
-                        getString(R.string.license_whatsapp_to, LicenseManager.spellNumber(contacto.number))
+                    val etiqueta = contacto.name.ifBlank {
+                        getString(
+                            R.string.license_whatsapp_to,
+                            LicenseManager.spellNumber(contacto.number)
+                        )
                     }
-                    content.addView(
-                        makeButton(etiqueta, palette) { openWhatsapp(contacto.number, code) }
-                    )
-                    if (contacto.name.isNotBlank()) {
+                    val boton = makeButton(etiqueta, palette) {
+                        openWhatsapp(contacto.number, code)
+                    }
+                    // El lector tiene que oir el nombre, el subtitulo y el horario al llegar al
+                    // boton. No vale con que anuncie solo el numero.
+                    boton.contentDescription = contacto.spoken.ifBlank { etiqueta }
+                    content.addView(boton)
+                    if (contacto.subtitle.isNotBlank()) {
                         content.addView(
-                            makeBody(contacto.name, palette).apply {
+                            makeBody(contacto.subtitle, palette).apply {
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp(15f))
+                                setPadding(dp(16f), dp(0f), dp(16f), dp(2f))
+                                // Ya se oye dentro del boton: aqui no se repite.
+                                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            }
+                        )
+                    }
+                    if (contacto.hours.isNotBlank()) {
+                        content.addView(
+                            makeBody(contacto.hours, palette).apply {
                                 setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp(15f))
                                 setPadding(dp(16f), dp(0f), dp(16f), dp(12f))
+                                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                             }
                         )
                     }
@@ -225,18 +244,44 @@ class LicenseActivity : BaseActivity() {
             announce(getString(R.string.license_field_empty))
             return
         }
+        // Primero se prueba como licencia. Si no lo es, puede ser un codigo de prueba: se prueba
+        // tambien antes de decir que no vale.
         val result = LicenseManager.activate(this, code)
-        val message = when (result) {
-            LicenseManager.Activation.OK -> getString(R.string.license_activated)
-            LicenseManager.Activation.EMPTY -> getString(R.string.license_field_empty)
-            LicenseManager.Activation.WRONG_DEVICE -> getString(R.string.license_wrong_device)
-            LicenseManager.Activation.CODE_EXPIRED -> getString(R.string.license_code_expired)
-            LicenseManager.Activation.NOT_CONFIGURED -> getString(R.string.license_not_configured)
-            LicenseManager.Activation.INVALID -> getString(R.string.license_invalid)
-        }
-        announce(message)
         if (result == LicenseManager.Activation.OK) {
+            announce(getString(R.string.license_activated))
             rebuild()
+            return
+        }
+        if (result != LicenseManager.Activation.INVALID) {
+            announce(
+                when (result) {
+                    LicenseManager.Activation.EMPTY -> getString(R.string.license_field_empty)
+                    LicenseManager.Activation.WRONG_DEVICE -> getString(R.string.license_wrong_device)
+                    LicenseManager.Activation.CODE_EXPIRED -> getString(R.string.license_code_expired)
+                    LicenseManager.Activation.NOT_CONFIGURED -> getString(R.string.license_not_configured)
+                    else -> getString(R.string.license_invalid)
+                }
+            )
+            return
+        }
+        val trial = LicenseManager.activateTrial(this, code)
+        when (trial) {
+            LicenseManager.TrialActivation.OK -> {
+                announce(getString(R.string.license_trial_ok))
+                rebuild()
+            }
+            LicenseManager.TrialActivation.ALREADY ->
+                announce(getString(R.string.license_trial_already))
+            LicenseManager.TrialActivation.CODE_EXPIRED ->
+                announce(getString(R.string.license_trial_expired))
+            LicenseManager.TrialActivation.WRONG_DEVICE ->
+                announce(getString(R.string.license_wrong_device))
+            LicenseManager.TrialActivation.EMPTY ->
+                announce(getString(R.string.license_field_empty))
+            LicenseManager.TrialActivation.NOT_CONFIGURED ->
+                announce(getString(R.string.license_not_configured))
+            LicenseManager.TrialActivation.INVALID ->
+                announce(getString(R.string.license_invalid))
         }
     }
 
@@ -261,12 +306,14 @@ class LicenseActivity : BaseActivity() {
     }
 
     private fun openWhatsapp(number: String, code: String) {
-        val text = getString(
-            R.string.license_whatsapp_message,
-            getString(R.string.app_name),
-            code
-        )
-        val url = "https://wa.me/$number?text=" + Uri.encode(text)
+        // Sin codigo de prueba el mensaje pide la prueba; en cualquier otro caso, la licencia.
+        val plantilla = if (estadoMostrado == LicenseManager.State.NO_CODE) {
+            R.string.license_whatsapp_trial
+        } else {
+            R.string.license_whatsapp_license
+        }
+        val text = getString(plantilla, code)
+        val url = WhatsAppLink.url(number, text)
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

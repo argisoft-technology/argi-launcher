@@ -55,6 +55,7 @@ class LicenciaContentProvider : ContentProvider() {
         val codigoEstado = when (estado.state) {
             LicenseManager.State.ACTIVE -> LicenseManager.STATUS_ACTIVE
             LicenseManager.State.TRIAL -> LicenseManager.STATUS_TRIAL
+            LicenseManager.State.NO_CODE -> LicenseManager.STATUS_NO_CODE
             LicenseManager.State.EXPIRED -> LicenseManager.STATUS_EXPIRED
             LicenseManager.State.TAMPERED -> LicenseManager.STATUS_TAMPERED
             LicenseManager.State.SIGNATURE_MISMATCH -> LicenseManager.STATUS_TAMPERED

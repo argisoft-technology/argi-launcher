@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="argi_lock_title">Argi Suite is locked</string>
+    <string name="argi_lock_expired">The %1$s trial has ended. Open Argi Launcher, go to Settings, License, and activate your license. You can activate it from the same phone, in less than a minute.</string>
+    <string name="argi_lock_no_code">Argi Suite does not have its trial code on this phone yet. Open Argi Launcher, go to Settings, License, ask for the code on WhatsApp and paste it. The trial starts counting as soon as you paste it.</string>
+    <string name="argi_lock_tampered">This copy could not be verified. Argi Launcher says the license does not belong to this phone, or that this app was not installed as part of Argi Suite. Open Argi Launcher to see the details.</string>
+    <string name="argi_lock_not_configured">This is a development build: it does not have the license key yet, so it cannot confirm anything. The app will work once the key is set.</string>
+    <string name="argi_lock_launcher_missing">Argi Launcher is not installed on this phone. It is the app that holds the license for the whole suite. Install it, activate the license, and come back.</string>
+    <string name="argi_lock_launcher_mismatch">The Argi Launcher installed on this phone is not the one from Argi Soft Technology. Uninstall it and install the original one.</string>
+    <string name="argi_lock_unreachable">Argi Launcher did not answer. Open it once and try again.</string>
+    <string name="argi_lock_open_launcher">Open Argi Launcher</string>
+    <string name="argi_lock_download">Download Argi Launcher</string>
+    <string name="argi_lock_retry">Check again</string>
+    <string name="argi_lock_close">Close</string>
+    <string name="argi_lock_still">Still locked. Open Argi Launcher to activate the license.</string>
+    <plurals name="argi_lock_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="argi_lock_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+</resources>

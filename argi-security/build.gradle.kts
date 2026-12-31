@@ -8,10 +8,12 @@ val signatureShaDebug = rootProject.extra["argiSignatureDebug"] as String
 val price = rootProject.extra["argiPrice"] as String
 val wa1Number = rootProject.extra["argiWa1Number"] as String
 val wa1Name = rootProject.extra["argiWa1Name"] as String
-val wa1Label = rootProject.extra["argiWa1Label"] as String
+val wa1Subtitle = rootProject.extra["argiWa1Subtitle"] as String
+val wa1Hours = rootProject.extra["argiWa1Hours"] as String
 val wa2Number = rootProject.extra["argiWa2Number"] as String
 val wa2Name = rootProject.extra["argiWa2Name"] as String
-val wa2Label = rootProject.extra["argiWa2Label"] as String
+val wa2Subtitle = rootProject.extra["argiWa2Subtitle"] as String
+val wa2Hours = rootProject.extra["argiWa2Hours"] as String
 
 // Los valores van dentro de una cadena de Java. Se escapan las comillas, las barras y los
 // acentos: asi el texto sale igual en cualquier equipo, sin depender de la codificacion con la
@@ -41,10 +43,12 @@ android {
         buildConfigField("String", "ARGI_PRICE_TEXT", lit(price))
         buildConfigField("String", "ARGI_WA1_NUMBER", lit(wa1Number))
         buildConfigField("String", "ARGI_WA1_NAME", lit(wa1Name))
-        buildConfigField("String", "ARGI_WA1_LABEL", lit(wa1Label))
+        buildConfigField("String", "ARGI_WA1_SUBTITLE", lit(wa1Subtitle))
+        buildConfigField("String", "ARGI_WA1_HOURS", lit(wa1Hours))
         buildConfigField("String", "ARGI_WA2_NUMBER", lit(wa2Number))
         buildConfigField("String", "ARGI_WA2_NAME", lit(wa2Name))
-        buildConfigField("String", "ARGI_WA2_LABEL", lit(wa2Label))
+        buildConfigField("String", "ARGI_WA2_SUBTITLE", lit(wa2Subtitle))
+        buildConfigField("String", "ARGI_WA2_HOURS", lit(wa2Hours))
         buildConfigField("int", "ARGI_TRIAL_MINUTES", "$trialMinutes")
 
         externalNativeBuild {

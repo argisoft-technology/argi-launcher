@@ -26,24 +26,30 @@ val argiPublicKey: String = argiValue("argi.license.publicKey", "")
 val argiPepper: String = argiValue("argi.key.pepper", "ARGI-CAMBIAR")
 val argiTrialMinutes: String = argiValue("argi.trial.minutes", "2880")
 val argiPrice: String = argiValue("argi.price.text", "")
+val argiDownloadUrl: String = argiValue("argi.launcher.downloadUrl", "")
 val argiWa1Number: String = argiValue("argi.whatsapp.1.number", "")
 val argiWa1Name: String = argiValue("argi.whatsapp.1.name", "")
-val argiWa1Label: String = argiValue("argi.whatsapp.1.label", "")
+val argiWa1Subtitle: String = argiValue("argi.whatsapp.1.subtitle", "")
+val argiWa1Hours: String = argiValue("argi.whatsapp.1.hours", "")
 val argiWa2Number: String = argiValue("argi.whatsapp.2.number", "")
 val argiWa2Name: String = argiValue("argi.whatsapp.2.name", "")
-val argiWa2Label: String = argiValue("argi.whatsapp.2.label", "")
+val argiWa2Subtitle: String = argiValue("argi.whatsapp.2.subtitle", "")
+val argiWa2Hours: String = argiValue("argi.whatsapp.2.hours", "")
 
 extra["argiSignature"] = argiSignature
 extra["argiSignatureDebug"] = argiSignatureDebug
 extra["argiPublicKey"] = argiPublicKey
 extra["argiTrialMinutes"] = argiTrialMinutes
 extra["argiPrice"] = argiPrice
+extra["argiDownloadUrl"] = argiDownloadUrl
 extra["argiWa1Number"] = argiWa1Number
 extra["argiWa1Name"] = argiWa1Name
-extra["argiWa1Label"] = argiWa1Label
+extra["argiWa1Subtitle"] = argiWa1Subtitle
+extra["argiWa1Hours"] = argiWa1Hours
 extra["argiWa2Number"] = argiWa2Number
 extra["argiWa2Name"] = argiWa2Name
-extra["argiWa2Label"] = argiWa2Label
+extra["argiWa2Subtitle"] = argiWa2Subtitle
+extra["argiWa2Hours"] = argiWa2Hours
 
 val argiHeader = file("argi-native/generated/argi_config.h")
 argiHeader.parentFile.mkdirs()

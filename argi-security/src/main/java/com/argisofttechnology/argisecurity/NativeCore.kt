@@ -32,6 +32,16 @@ internal object NativeCore {
 
     external fun nativeStartTrial(wallMs: Long, elapsedMs: Long): ByteArray
 
+    /** [estado, milisegundos concedidos] de un codigo de prueba pegado por el usuario. */
+    external fun nativeVerifyTrialCode(code: String, deviceCode: String, wallMs: Long): LongArray
+
+    /** Abre la prueba desplazada para que lo que quede sea la ventana concedida por el codigo. */
+    external fun nativeStartTrialWindow(
+        firstWallMs: Long,
+        nowWallMs: Long,
+        elapsedMs: Long
+    ): ByteArray
+
     /** Devuelve el registro actualizado, o vacio si el registro guardado no es autentico. */
     external fun nativeStepTrial(record: ByteArray, wallMs: Long, elapsedMs: Long): ByteArray
 

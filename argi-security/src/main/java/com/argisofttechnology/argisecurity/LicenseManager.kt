@@ -19,12 +19,18 @@ object LicenseManager {
     const val STATUS_WRONG_DEVICE = 6
     const val STATUS_CODE_EXPIRED = 7
 
+    /** Sin codigo de prueba: no hay prueba hasta que el cliente pegue el que le manda el dueno. */
+    const val STATUS_NO_CODE = 9
+
     enum class State {
         /** Dentro del periodo de prueba. */
         TRIAL,
 
         /** Licencia valida. */
         ACTIVE,
+
+        /** Sin codigo de prueba todavia: es lo primero que ve el cliente al instalar. */
+        NO_CODE,
 
         /** La prueba termino y no hay licencia. */
         EXPIRED,
@@ -52,11 +58,15 @@ object LicenseManager {
         val configured: Boolean = true
     ) {
         val isActive: Boolean get() = state == State.ACTIVE
-        val blocks: Boolean get() = state == State.EXPIRED || state == State.TAMPERED ||
-            state == State.SIGNATURE_MISMATCH || state == State.UNAVAILABLE
+        val blocks: Boolean get() = state == State.NO_CODE || state == State.EXPIRED ||
+            state == State.TAMPERED || state == State.SIGNATURE_MISMATCH ||
+            state == State.UNAVAILABLE
     }
 
     enum class Activation { OK, EMPTY, INVALID, WRONG_DEVICE, CODE_EXPIRED, NOT_CONFIGURED }
+
+    /** Lo que puede pasar al pegar un codigo de prueba. */
+    enum class TrialActivation { OK, EMPTY, INVALID, WRONG_DEVICE, CODE_EXPIRED, ALREADY, NOT_CONFIGURED }
 
     private var androidId: String = ""
     private var certHash: String = ""
@@ -65,19 +75,38 @@ object LicenseManager {
     /** Duracion de la prueba en minutos. Es una constante de compilacion. */
     fun trialMinutes(): Int = BuildConfig.ARGI_TRIAL_MINUTES
 
-    /** Un contacto de activación por WhatsApp. */
-    data class WhatsAppContact(val number: String, val name: String, val label: String)
+    /**
+     * Un contacto de activación por WhatsApp. El botón se lee entero: nombre, subtítulo y horario.
+     * No vale con que el lector anuncie solo el número.
+     */
+    data class WhatsAppContact(
+        val number: String,
+        val name: String,
+        val subtitle: String,
+        val hours: String
+    ) {
+        /** Lo que se oye al llegar al botón, con las partes que existan. */
+        val spoken: String
+            get() = listOf(name, subtitle, hours).filter { it.isNotBlank() }.joinToString(", ")
+    }
 
     /** Contactos configurados: ninguno, uno o dos. Lo que no tenga número no existe. */
     fun whatsappContacts(): List<WhatsAppContact> = listOfNotNull(
-        contact(BuildConfig.ARGI_WA1_NUMBER, BuildConfig.ARGI_WA1_NAME, BuildConfig.ARGI_WA1_LABEL),
-        contact(BuildConfig.ARGI_WA2_NUMBER, BuildConfig.ARGI_WA2_NAME, BuildConfig.ARGI_WA2_LABEL)
+        contact(
+            BuildConfig.ARGI_WA1_NUMBER, BuildConfig.ARGI_WA1_NAME,
+            BuildConfig.ARGI_WA1_SUBTITLE, BuildConfig.ARGI_WA1_HOURS
+        ),
+        contact(
+            BuildConfig.ARGI_WA2_NUMBER, BuildConfig.ARGI_WA2_NAME,
+            BuildConfig.ARGI_WA2_SUBTITLE, BuildConfig.ARGI_WA2_HOURS
+        )
     )
 
-    private fun contact(number: String, name: String, label: String): WhatsAppContact? {
+    private fun contact(number: String, name: String, subtitle: String, hours: String):
+        WhatsAppContact? {
         val limpio = number.filter { it.isDigit() }
         if (limpio.isEmpty()) return null
-        return WhatsAppContact(limpio, name.trim(), label.trim())
+        return WhatsAppContact(limpio, name.trim(), subtitle.trim(), hours.trim())
     }
 
     /** Texto del precio, tal cual se lee. Vacio si no hay precio configurado. */
@@ -147,9 +176,11 @@ object LicenseManager {
             }
         }
 
-        var record = LicenseStore.readTrial(app)
+        val record = LicenseStore.readTrial(app)
         if (record == null) {
-            record = NativeCore.nativeStartTrial(wall, elapsed)
+            // Sin codigo de prueba no corre el reloj. La pantalla pide el codigo y el mensaje de
+            // WhatsApp va ya escrito con el codigo de solicitud dentro.
+            return Status(State.NO_CODE, 0L, 0L, code, minutes, configured)
         }
         val stepped = NativeCore.nativeStepTrial(record, wall, elapsed)
         if (stepped.isEmpty()) {
@@ -183,6 +214,41 @@ object LicenseManager {
             STATUS_NOT_CONFIGURED -> Activation.NOT_CONFIGURED
             else -> Activation.INVALID
         }
+    }
+
+    /**
+     * Pega un codigo de prueba: comprueba la firma, el telefono y la fecha de emision, y abre la
+     * prueba con la ventana que concede el codigo. La duracion la decide quien lo emite, no esta
+     * compilacion.
+     */
+    @Synchronized
+    fun activateTrial(context: Context, rawCode: String): TrialActivation {
+        if (!NativeCore.available) return TrialActivation.NOT_CONFIGURED
+        ensureInit(context)
+        val app = context.applicationContext
+        val normalized = LicenseCode.normalize(rawCode)
+        if (normalized.isEmpty()) return TrialActivation.EMPTY
+        if (!NativeCore.nativeConfigured()) return TrialActivation.NOT_CONFIGURED
+        if (LicenseStore.readTrial(app) != null) return TrialActivation.ALREADY
+
+        val code = NativeCore.nativeRequestCode(androidId)
+        val wall = System.currentTimeMillis()
+        val info = NativeCore.nativeVerifyTrialCode(normalized, code, wall)
+        val status = info[0].toInt()
+        if (status == STATUS_WRONG_DEVICE) return TrialActivation.WRONG_DEVICE
+        if (status == STATUS_CODE_EXPIRED) return TrialActivation.CODE_EXPIRED
+        if (status == STATUS_NOT_CONFIGURED) return TrialActivation.NOT_CONFIGURED
+        if (status != STATUS_TRIAL) return TrialActivation.INVALID
+
+        // La ventana concedida se abre desplazando el inicio: asi el registro de siempre sirve y
+        // lo que queda es exactamente lo que concedio el codigo.
+        val cap = trialMinutes().toLong() * 60_000L
+        val granted = if (info[1] in 1..cap) info[1] else cap
+        val firstWall = wall - (cap - granted)
+        val record = NativeCore.nativeStartTrialWindow(firstWall, wall, SystemClock.elapsedRealtime())
+        if (record.isEmpty()) return TrialActivation.INVALID
+        LicenseStore.writeTrial(app, record)
+        return TrialActivation.OK
     }
 
     /** Prueba HMAC que se entrega a una app satelite. Solo la usan el proveedor y las satelite. */

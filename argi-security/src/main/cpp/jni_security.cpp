@@ -104,6 +104,27 @@ Java_com_argisofttechnology_argisecurity_NativeCore_nativeStartTrial(JNIEnv *env
     return toBytes(env, argi::startTrial(wall, elapsed, g_key));
 }
 
+JNIEXPORT jlongArray JNICALL
+Java_com_argisofttechnology_argisecurity_NativeCore_nativeVerifyTrialCode(JNIEnv *env, jclass,
+                                                                          jstring code,
+                                                                          jstring deviceCode,
+                                                                          jlong wall) {
+    buildConfig();
+    auto result = argi::verifyTrialCode(toStd(env, code), toStd(env, deviceCode), wall, g_config);
+    jlong values[2] = {result.status, result.grantedMs};
+    return toLongs(env, values, 2);
+}
+
+JNIEXPORT jbyteArray JNICALL
+Java_com_argisofttechnology_argisecurity_NativeCore_nativeStartTrialWindow(JNIEnv *env, jclass,
+                                                                           jlong firstWall,
+                                                                           jlong nowWall,
+                                                                           jlong elapsed) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!ready()) return toBytes(env, {});
+    return toBytes(env, argi::startTrialWindow(firstWall, nowWall, elapsed, g_key));
+}
+
 JNIEXPORT jbyteArray JNICALL
 Java_com_argisofttechnology_argisecurity_NativeCore_nativeStepTrial(JNIEnv *env, jclass,
                                                                     jbyteArray record, jlong wall,

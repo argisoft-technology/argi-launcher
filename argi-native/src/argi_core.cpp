@@ -198,21 +198,86 @@ void deriveKey(const std::string &androidId, const std::string &signatureSha256,
 
 // --- prueba ----------------------------------------------------------------
 
-std::vector<uint8_t> startTrial(int64_t wallMs, int64_t elapsedMs, const uint8_t key[32]) {
+// Arma el registro de prueba con las banderas que se le pidan. El registro entero va sellado: las
+// banderas no se pueden cambiar desde fuera sin la llave del dispositivo.
+static std::vector<uint8_t> buildTrialRecord(int64_t firstWallMs, int64_t nowWallMs,
+                                             int64_t elapsedMs, uint64_t flags,
+                                             const uint8_t key[32]) {
     uint8_t plain[kTrialPlainLen];
     memset(plain, 0, sizeof(plain));
     memcpy(plain, kTrialMagic, 4);
     plain[4] = 1;
-    put64(plain + 8, (uint64_t)wallMs);
-    put64(plain + 16, (uint64_t)wallMs);
+    put64(plain + 8, (uint64_t)firstWallMs);
+    put64(plain + 16, (uint64_t)nowWallMs);
     put64(plain + 24, 0);
     put64(plain + 32, (uint64_t)(elapsedMs < 0 ? 0 : elapsedMs));
-    put64(plain + 40, 0);
+    put64(plain + 40, flags);
     std::vector<uint8_t> sealed(24 + 16 + sizeof(plain));
     size_t n = argi_seal(key, plain, sizeof(plain), sealed.data());
     argi_wipe(plain, sizeof(plain));
     sealed.resize(n);
     return sealed;
+}
+
+std::vector<uint8_t> startTrial(int64_t wallMs, int64_t elapsedMs, const uint8_t key[32]) {
+    return buildTrialRecord(wallMs, wallMs, elapsedMs, 0, key);
+}
+
+std::vector<uint8_t> startTrialWindow(int64_t firstWallMs, int64_t nowWallMs, int64_t elapsedMs,
+                                      const uint8_t key[32]) {
+    return buildTrialRecord(firstWallMs, nowWallMs, elapsedMs, 0, key);
+}
+
+TrialCode verifyTrialCode(const std::string &code, const std::string &deviceCode, int64_t wallMs,
+                          const Config &config) {
+    TrialCode out{};
+    out.status = kInvalidCode;
+    out.grantedMs = 0;
+
+    uint8_t pk[32];
+    if (!config.publicKey(pk)) {
+        out.status = kNotConfigured;
+        return out;
+    }
+    // El codigo de solicitud llega como lo ve el usuario, con su guion: se normaliza igual que la
+    // clave, o la comparacion falla siempre.
+    std::string device = normalizeCode(deviceCode);
+    if (device.size() != 8) return out;
+
+    std::vector<uint8_t> raw;
+    if (!base32Decode(normalizeCode(code), &raw)) return out;
+    if (raw.size() != 77) return out;          // 13 de contenido + 64 de firma
+    if (raw[0] != 2) return out;               // no es una prueba
+    if (memcmp(&raw[1], device.data(), 8) != 0) {
+        out.status = kWrongDevice;
+        return out;
+    }
+    uint8_t sig[64];
+    memcpy(sig, &raw[13], 64);
+    if (!argi_ed25519_verify(pk, &raw[0], 13, sig)) return out;
+
+    int days = raw[9];
+    int64_t issueDay = ((int64_t)raw[10] << 8) | (int64_t)raw[11];
+    int64_t granted;
+    if (days == 0) {
+        granted = 3600000LL;                   // una hora: solo para demostraciones
+    } else if (days <= 90) {
+        granted = (int64_t)days * 86400000LL;
+    } else {
+        return out;
+    }
+
+    const int64_t kEpoch2020 = 1577836800000LL;   // 2020-01-01T00:00:00Z
+    const int64_t kGrace = 2LL * 86400000LL;      // dos dias de gracia para el envio
+    int64_t limit = kEpoch2020 + issueDay * 86400000LL + granted + kGrace;
+    if (wallMs >= limit) {
+        out.status = kCodeExpired;
+        return out;
+    }
+    int64_t left = limit - wallMs;
+    out.status = kTrial;
+    out.grantedMs = granted < left ? granted : left;
+    return out;
 }
 
 TrialResult stepTrial(const std::vector<uint8_t> &record, int64_t wallMs, int64_t elapsedMs,

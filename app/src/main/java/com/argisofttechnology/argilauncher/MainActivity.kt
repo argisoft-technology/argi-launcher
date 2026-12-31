@@ -28,6 +28,7 @@ class MainActivity : BaseActivity() {
     private lateinit var emptyView: TextView
     private lateinit var roleCard: LinearLayout
     private lateinit var licenseCard: LinearLayout
+    private lateinit var licenseNotice: TextView
 
     private var pages: MutableList<HomePage> = mutableListOf()
     private var currentPage = 0
@@ -210,7 +211,8 @@ class MainActivity : BaseActivity() {
             setPadding(dp(16f), dp(0f), dp(16f), dp(8f))
             visibility = View.GONE
         }
-        licenseCard.addView(makeBody(getString(R.string.license_home_notice), palette))
+        licenseNotice = makeBody(getString(R.string.license_home_notice), palette)
+        licenseCard.addView(licenseNotice)
         licenseCard.addView(
             makeButton(getString(R.string.license_open), palette) {
                 startActivity(Intent(this@MainActivity, LicenseActivity::class.java))
@@ -369,9 +371,11 @@ class MainActivity : BaseActivity() {
     /** La tarjeta solo aparece cuando la prueba se agoto o la licencia tiene un problema. */
     private fun updateLicenseCard() {
         if (!::licenseCard.isInitialized) return
-        licenseCard.visibility =
-            if (com.argisofttechnology.argisecurity.LicenseManager.status(this).blocks) View.VISIBLE
-            else View.GONE
+        val status = com.argisofttechnology.argisecurity.LicenseManager.status(this)
+        licenseCard.visibility = if (status.blocks) View.VISIBLE else View.GONE
+        // El aviso dice lo que pasa de verdad: no es lo mismo no haber pedido el codigo que
+        // haberselo dejado vencer.
+        if (status.blocks) licenseNotice.text = LicenseText.summary(this, status)
     }
 
     private fun updateRoleCard() {

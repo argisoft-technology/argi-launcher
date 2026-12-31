@@ -7,3 +7,4 @@ dependencyResolutionManagement {
 rootProject.name = "LanzadorAccesible"
 include(":app")
 include(":argi-security")
+include(":argi-guard")

@@ -4,7 +4,7 @@ Lanzador de Android accesible para personas mayores, baja visión y personas cie
 lector de pantalla. Primera entrega de Argi App Suite.
 
 - Paquete: `com.argisofttechnology.argilauncher`
-- Versión: 1.7 (versionCode 8)
+- Versión: 1.7.1 (versionCode 9)
 - Mínimo: Android 6.0, API 23
 - Objetivo: Android 16, API 36
 - Desarrollador: Argi Soft Technology
@@ -120,8 +120,8 @@ ni necesita saber qué lector está activo.
 
 ## Licencias de uso
 
-La 1.7 lleva montado el sistema de licencias de Argi App Suite. Vive en el módulo `argi-security`
-y en el código nativo de `argi-native`, que es C++ y se compila con el NDK.
+La 1.7.1 lleva montado el sistema de licencias de Argi App Suite. Vive en el módulo
+`argi-security` y en el código nativo de `argi-native`, que es C++ y se compila con el NDK.
 
 - La prueba dura 2880 minutos (48 horas).
 - Al arrancar, la app comprueba tres cosas: que el APK esté firmado con el certificado de Argi,
@@ -136,6 +136,12 @@ y en el código nativo de `argi-native`, que es C++ y se compila con el NDK.
 Los estados posibles están en `LicenseManager.State`: prueba, activa, vencida, registro
 manipulado, firma que no coincide, compilación sin llave pública y librería nativa que no carga.
 Solo los cuatro últimos y la prueba vencida bloquean la app.
+
+El módulo `argi-guard` es la otra mitad, la que usan las demás apps de la suite. Como el lanzador
+es el único que lleva la cuenta, una app satélite le pregunta a él. Si el lanzador no responde,
+la satélite aguanta una hora desde la última respuesta buena, para no castigar al cliente por un
+cierre a la fuerza o por el sistema matando el proceso. Si la última respuesta fue que no había
+derecho, se bloquea aunque después el lanzador no conteste.
 
 ## Idiomas y derecha a izquierda
 
@@ -174,7 +180,8 @@ app/src/main/java/com/argisofttechnology/argilauncher/
   ArgiHome.kt          Colocación automática de las apps de Argi Suite
   NavTileView.kt       Botón de navegación entre páginas
   SetupActivity.kt     Asistente inicial
-app/src/test/java/...  Pruebas de humo y de accesibilidad
+  WhatsAppLink.kt      Enlaces de WhatsApp de la pantalla de licencia
+app/src/test/java/...  Pruebas de humo, de accesibilidad y de licencia
 argi-security/src/main/java/com/argisofttechnology/argisecurity/
   LicenseManager.kt    Estado de la licencia, traducido para la pantalla
   LicenseCode.kt       Código de solicitud del teléfono y claves de activación
@@ -188,6 +195,14 @@ argi-native/
   src/tweetnacl.c      TweetNaCl, de dominio público
   include/             Encabezados
   generated/argi_config.h  Lo genera argi-config.gradle.kts; no se edita a mano
+  tests/               Pruebas del núcleo y del cifrado, en el equipo, sin teléfono
+argi-guard/src/main/java/com/argisofttechnology/argisecurity/guard/
+  ArgiSuiteGuard.kt    Lo que hace una app de la suite al arrancar
+  GuardPolicy.kt       Regla del margen y del bloqueo, sin Android, para poder probarla
+  GuardCache.kt        Última respuesta buena del lanzador
+  NativeGuard.kt       Puente con el código nativo
+  ArgiLockActivity.kt  Pantalla de bloqueo
+argi-guard/src/main/cpp/jni_guard.cpp  Puente nativo del guardián
 ```
 
 ## Pruebas
@@ -206,7 +221,9 @@ al principio de la primera página, no se cuelan las que no son de Argi, no vuel
 a propósito y pasan a la página siguiente si la primera está llena.
 El módulo de licencias tiene sus propias pruebas: el código de solicitud, la clave de
 activación, el estado guardado y la comprobación de firma, con los casos de teléfono equivocado,
-código vencido y registro manipulado.
+código vencido y registro manipulado. El guardián tiene las suyas: el margen de una hora, el
+bloqueo cuando la última respuesta fue que no, y que el margen se gaste y no se renueve. También
+hay pruebas de los enlaces de WhatsApp.
 Las pruebas corren con Robolectric, no en un teléfono.
 
 ## Lo que falta por comprobar

@@ -71,10 +71,29 @@ bool validRequestCode(const std::string &code);
 void deriveKey(const std::string &androidId, const std::string &signatureSha256,
                const Config &config, uint8_t outKey[32]);
 
+
 // --- prueba ----------------------------------------------------------------
 
 // Primer registro de prueba. Sella el instante de inicio.
 std::vector<uint8_t> startTrial(int64_t wallMs, int64_t elapsedMs, const uint8_t key[32]);
+
+// Primer registro de prueba de una ventana concedida por un codigo de prueba. firstWallMs puede
+// estar en el pasado: el registro se abre desplazado para que lo que quede sea exactamente la
+// ventana concedida. Es la forma de que la duracion la decida quien emite el codigo y no una
+// constante de compilacion.
+std::vector<uint8_t> startTrialWindow(int64_t firstWallMs, int64_t nowWallMs, int64_t elapsedMs,
+                                      const uint8_t key[32]);
+
+// Codigo de prueba: version 2, codigo del telefono, dias concedidos, dia de emision y banderas,
+// firmado con Ed25519. Vale para un solo telefono y su ventana no puede pasar de la fecha de
+// emision mas los dias mas dos de gracia, para que borrar los datos y volver a pegarlo no reinicie
+// nada.
+struct TrialCode {
+    int status;         // kTrial si vale; kInvalidCode, kWrongDevice, kCodeExpired o kNotConfigured
+    int64_t grantedMs;  // ventana concedida, ya recortada por la fecha de emision
+};
+TrialCode verifyTrialCode(const std::string &code, const std::string &deviceCode, int64_t wallMs,
+                          const Config &config);
 
 // Avanza el registro. Nunca deja que el tiempo consumido disminuya: ni cambiando el reloj hacia
 // atras, ni reiniciando el telefono.

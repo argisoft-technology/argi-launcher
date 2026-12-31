@@ -22,28 +22,41 @@ class LicenseManagerTest {
     }
 
     @Test
-    fun cada_boton_lleva_su_etiqueta_y_su_nombre() {
+    fun cada_boton_lleva_su_nombre_su_subtitulo_y_su_horario() {
         val contactos = LicenseManager.whatsappContacts()
-        assertEquals("Enviar por WhatsApp a Fundación FASI", contactos[0].label)
-        assertEquals("Fundación FASI & Argisoft Technology", contactos[0].name)
-        assertEquals("Enviar por WhatsApp a Nerexi Tello", contactos[1].label)
-        assertEquals("Nerexi Tello", contactos[1].name)
+        assertEquals("Fundación FASI", contactos[0].name)
+        assertEquals("Argi Soft Technology", contactos[0].subtitle)
+        assertEquals("24 horas, de lunes a domingo", contactos[0].hours)
+        assertEquals("NEREXI TELLO", contactos[1].name)
+        assertEquals("Distribuidora autorizada Argi Soft Technology", contactos[1].subtitle)
+        assertEquals(
+            "de lunes a domingo, de 6 de la mañana a 9 de la noche, hora Ecuador",
+            contactos[1].hours
+        )
     }
 
     @Test
-    fun las_dos_etiquetas_se_distinguen_de_oido() {
+    fun el_boton_se_lee_entero_nombre_subtitulo_y_horario() {
         val contactos = LicenseManager.whatsappContacts()
-        assertTrue(contactos[0].label != contactos[1].label)
+        assertEquals(
+            "Fundación FASI, Argi Soft Technology, 24 horas, de lunes a domingo",
+            contactos[0].spoken
+        )
+        assertTrue(contactos[1].spoken.startsWith("NEREXI TELLO, Distribuidora autorizada"))
+        assertTrue(contactos[1].spoken.contains("hora Ecuador"))
+        // Y no se oyen igual uno y otro.
+        assertTrue(contactos[0].spoken != contactos[1].spoken)
     }
 
     @Test
     fun el_precio_es_el_de_configuracion() {
-        assertEquals("Licencia perpetua: 10 USD", LicenseManager.priceText())
+        assertEquals("Licencia perpetua: 20 USD", LicenseManager.priceText())
     }
 
     @Test
-    fun la_prueba_son_48_horas() {
-        assertEquals(2880, LicenseManager.trialMinutes())
+    fun el_tope_de_la_ventana_son_90_dias() {
+        // Ya no es la duracion de la prueba: la decide el codigo. Esto es el maximo aceptado.
+        assertEquals(129600, LicenseManager.trialMinutes())
     }
 
     @Test
