@@ -198,6 +198,14 @@ jobs:
           # dentro sin que caduque al publicar la version siguiente. La version la dice la etiqueta.
           LIMPIO="ArgiLauncher.apk"
 
+          # Si el Release ya trae el APK, no se toca. Pasa cuando el Release se creo por la API:
+          # eso crea la etiqueta, la etiqueta dispara este workflow, y sin esta guarda el workflow
+          # pisaria con su compilacion el APK que ya se publico y verifico.
+          if gh release view "$ETIQUETA" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx "$LIMPIO"; then
+            echo "El Release $ETIQUETA ya tiene $LIMPIO: no se toca."
+            exit 0
+          fi
+
           # El adjunto del Release lleva nombre limpio: es el que ve el cliente al descargar.
           cp "${{ steps.nombre.outputs.archivo }}" "$LIMPIO"
 
