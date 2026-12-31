@@ -245,23 +245,8 @@
     <string name="suite_alarm_name">Argi Alarm</string>
     <string name="suite_alarm_what">Alarms, timer and stopwatch</string>
     <string name="suite_version">version %1$s</string>
-    <string name="suite_downloading">Downloading %1$s.</string>
-    <string name="suite_download_progress">%1$s: %2$d percent.</string>
-    <string name="suite_download_done">%1$s downloaded and checked. Opening the installer.</string>
-    <string name="suite_download_failed">Could not download %1$s. You can try again.</string>
-    <string name="suite_download_sha">What was downloaded for %1$s is not what was expected. It has been deleted and will not be installed.</string>
-    <string name="suite_install_no_permission">The permission to install applications is missing. It opens in settings and you come back.</string>
-    <string name="suite_install_open_settings">Open the permission to install applications</string>
-    <string name="suite_install_settings_missing">This phone does not have that settings screen.</string>
-    <string name="suite_install_no_installer">The application installer was not found on this phone.</string>
 
     <!-- Setup: step for the permission to install applications. -->
-    <string name="setup_install_title">Install the other Argi Suite applications</string>
-    <string name="setup_install_body">The launcher can download and install the other Argi Suite applications without you leaving to the browser. Android needs you to allow that once, in the phone settings.</string>
-    <string name="setup_install_button">Open the permission to install applications</string>
-    <string name="setup_install_done">Permission granted. The launcher can now install the other Argi Suite applications.</string>
-    <string name="setup_install_missing">Not granted yet. Without this permission the launcher will not be able to install the other Argi Suite applications, and they will have to be installed another way. You can continue and grant it later.</string>
-    <string name="setup_install_missing_settings">Not granted yet, and this phone does not have that permission screen. The launcher will not be able to install the other Argi Suite applications.</string>
     <string name="section_update">Update the suite</string>
     <string name="update_explain">When there is a new version of the Argi Suite applications, here you can update them all at once.</string>
     <string name="update_button">Check for updates</string>
@@ -290,4 +275,10 @@
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+
+    <string name="suite_open_browser">The browser will open to download %1$s. There, accept the download and confirm the installation. When you come back here, I will check what was installed.</string>
+    <string name="suite_installed_ok">%1$s is installed and it is ours. You can use it.</string>
+    <string name="suite_installed_none">%1$s was not installed. Nothing happens: you can try again whenever you want.</string>
+    <string name="suite_installed_foreign">Careful. What is installed as %1$s is not an Argi application. Do not use it, and uninstall it.</string>
+    <string name="suite_installed_unread">I could not check what was installed as %1$s.</string>
 </resources>

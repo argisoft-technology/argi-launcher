@@ -1,241 +1,146 @@
 package com.argisofttechnology.argilauncher
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import android.provider.Settings
-import androidx.core.content.FileProvider
-import java.io.File
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.security.MessageDigest
 
 /**
- * Descarga una app de la suite y la manda al instalador del sistema.
+ * La descarga y la comprobacion de las apps de la suite.
  *
- * Reglas, y no se saltan:
- * - Se descarga al almacenamiento propio de la app, nunca a una carpeta publica.
- * - Antes de instalar se comprueba el sha256 contra el que dice la tabla. Si no coincide, el
- *   archivo se borra y no se instala nada.
- * - Si la descarga se corta, se borra lo descargado y se puede volver a intentar.
- * - Sin el permiso de instalar apps no se intenta nada: se dice y se ofrece la pantalla del
- *   permiso.
+ * El lanzador NO instala nada: instalar desde dentro de la app obliga a pedir el permiso
+ * REQUEST_INSTALL_PACKAGES, y Google Play Protect clasifica como dañina cualquier app de fuera de
+ * su tienda que pueda instalar paquetes. Se comprobo: con ese permiso, el aviso de app dañina sale
+ * siempre, aunque el analisis del telefono no encuentre nada.
  *
- * Los avisos llegan en el hilo principal, listos para hablar.
+ * Asi que el boton abre el navegador en la direccion publicada del APK, y la instalacion la hace
+ * el sistema. Al volver al lanzador se comprueba lo que quedo instalado: que sea de Argi, por su
+ * firma, y que sea la version que se ofrecia. Eso sustituye al sha256 de antes: la comprobacion se
+ * hace despues, sobre lo instalado, y para el cliente es igual de segura.
+ *
+ * Este archivo no habla con el usuario: no tiene ni un texto.
  */
 object SuiteInstaller {
 
-    /** Lo que puede salir mal, para que la pantalla lo pueda decir con palabras. */
-    enum class Fallo {
-        SIN_PERMISO,
-        SIN_RED,
-        SERVIDOR,
-        SHA,
-        ESCRITURA,
-        INSTALADOR
+    /** La huella del certificado de Argi Soft Technology, la unica con la que firmamos. */
+    const val HUELLA_ARGI = "704d9912a6fbb19e91749208196deda8d4f4c6202deb635364fe0c1fa6f2e374"
+
+    private const val PREFS = "suite-espera"
+
+    /** Lo que se espera encontrar instalado despues de mandar al cliente al navegador. */
+    data class Espera(
+        val paquete: String,
+        val version: String,
+        val versionCode: Long,
+        val nombre: String
+    )
+
+    /** Lo que se encontro al volver. */
+    enum class Resultado {
+        /** No hay nada instalado, o sigue la version vieja: no lo instalo. No es un error. */
+        NO_INSTALADA,
+
+        /** Esta instalada, es la version ofrecida y esta firmada por Argi. */
+        CORRECTA,
+
+        /** Hay algo instalado con ese nombre de paquete, pero no lo firmamos nosotros. */
+        AJENA,
+
+        /** No se pudo leer la firma de lo instalado. */
+        SIN_LEER
     }
 
-    sealed class Resultado {
-        /** Descargada, comprobada y el instalador del sistema ya abierto. */
-        object Instalando : Resultado()
-
-        data class Error(val fallo: Fallo) : Resultado()
-    }
-
-    private const val TIMEOUT_CONEXION_MS = 15_000
-    private const val TIMEOUT_LECTURA_MS = 20_000
-    private const val TAMANO_TROZO = 32 * 1024
-
-    private val handler = Handler(Looper.getMainLooper())
-    private val enCurso = HashSet<String>()
-
-    fun carpeta(context: Context): File = File(context.filesDir, "suite")
-
-    /** Nombre del archivo ya descargado de una app, con su version. */
-    fun archivo(context: Context, app: SuiteApps.App): File =
-        File(carpeta(context), "${app.packageName}-${app.version}.apk")
-
-    /**
-     * Android 8 y siguientes obligan a que el usuario permita instalar apps a mano. Por debajo de
-     * Android 8 no existe ese permiso y se puede instalar siempre.
-     */
-    fun puedeInstalar(context: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= 26) context.packageManager.canRequestPackageInstalls() else true
-
-    /**
-     * Abre la pantalla del permiso de ESTA app, no la lista general de apps.
-     * Devuelve false si el telefono no tiene esa pantalla.
-     */
-    fun abrirAjustesDeInstalacion(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 26) return false
-        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-            .setData(Uri.parse("package:" + context.packageName))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return try {
-            context.startActivity(intent)
-            true
-        } catch (e: ActivityNotFoundException) {
-            false
-        }
-    }
-
-    /**
-     * Descarga e instala una app. `onProgreso` recibe de 0 a 100, o -1 cuando el servidor no dice
-     * el tamano. Se llama pocas veces a proposito: un aviso por cada trozo vuelve loco al lector.
-     */
-    fun descargarEInstalar(
-        context: Context,
-        app: SuiteApps.App,
-        onProgreso: (Int) -> Unit,
-        onFin: (Resultado) -> Unit
-    ) {
-        if (!app.ready) {
-            onFin(Resultado.Error(Fallo.SERVIDOR))
-            return
-        }
-        if (!puedeInstalar(context)) {
-            onFin(Resultado.Error(Fallo.SIN_PERMISO))
-            return
-        }
-        synchronized(enCurso) {
-            if (!enCurso.add(app.packageName)) return
-        }
-        val appContext = context.applicationContext
-        Thread {
-            val resultado = try {
-                descargar(appContext, app, onProgreso)
-            } catch (e: IOException) {
-                Resultado.Error(Fallo.SIN_RED)
-            } catch (e: SecurityException) {
-                Resultado.Error(Fallo.ESCRITURA)
-            } finally {
-                synchronized(enCurso) { enCurso.remove(app.packageName) }
-            }
-            handler.post { onFin(resultado) }
-        }.start()
-    }
-
-    /** Vuelve a abrir el instalador con un archivo ya descargado y comprobado. */
-    fun instalar(context: Context, app: SuiteApps.App): Resultado {
-        if (!puedeInstalar(context)) return Resultado.Error(Fallo.SIN_PERMISO)
-        val archivo = archivo(context, app)
-        if (!archivo.isFile) return Resultado.Error(Fallo.SERVIDOR)
-        return if (abrirInstalador(context, archivo)) Resultado.Instalando
-        else Resultado.Error(Fallo.INSTALADOR)
-    }
-
-    private fun descargar(
-        context: Context,
-        app: SuiteApps.App,
-        onProgreso: (Int) -> Unit
-    ): Resultado {
-        val destino = archivo(context, app)
-
-        // Si ya esta descargada y es la buena, no se vuelve a bajar: solo se instala.
-        if (destino.isFile && sha256(destino) == app.sha256) {
-            return if (abrirInstalador(context, destino)) Resultado.Instalando
-            else Resultado.Error(Fallo.INSTALADOR)
-        }
-
-        val carpeta = carpeta(context)
-        if (!carpeta.isDirectory && !carpeta.mkdirs()) return Resultado.Error(Fallo.ESCRITURA)
-
-        // Se borran las versiones anteriores de esta misma app y los restos de intentos cortados.
-        carpeta.listFiles()?.forEach { viejo ->
-            if (viejo.isFile && viejo.name.startsWith("${app.packageName}-") && viejo != destino) {
-                viejo.delete()
-            }
-        }
-        val temporal = File(carpeta, "${app.packageName}.part")
-        temporal.delete()
-
-        val conexion = (URL(app.url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = TIMEOUT_CONEXION_MS
-            readTimeout = TIMEOUT_LECTURA_MS
-            instanceFollowRedirects = true
-            requestMethod = "GET"
-        }
-        try {
-            val codigo = conexion.responseCode
-            if (codigo !in 200..299) return Resultado.Error(Fallo.SERVIDOR)
-            val total = conexion.contentLengthLong
-            val resumen = MessageDigest.getInstance("SHA-256")
-            var leidos = 0L
-            var ultimoAviso = -1
-
-            conexion.inputStream.use { entrada ->
-                java.io.FileOutputStream(temporal).use { salida ->
-                    val trozo = ByteArray(TAMANO_TROZO)
-                    while (true) {
-                        val n = entrada.read(trozo)
-                        if (n <= 0) break
-                        salida.write(trozo, 0, n)
-                        resumen.update(trozo, 0, n)
-                        leidos += n
-                        val aviso = if (total > 0) ((leidos * 100) / total).toInt() else -1
-                        if (total > 0 && aviso != ultimoAviso && (aviso % 10 == 0 || aviso >= 100)) {
-                            ultimoAviso = aviso
-                            handler.post { onProgreso(aviso) }
-                        }
-                    }
-                    salida.flush()
-                }
-            }
-
-            val calculado = resumen.digest().joinToString("") { "%02x".format(it) }
-            if (!calculado.equals(app.sha256, ignoreCase = true)) {
-                temporal.delete()
-                return Resultado.Error(Fallo.SHA)
-            }
-
-            if (destino.exists()) destino.delete()
-            if (!temporal.renameTo(destino)) {
-                temporal.delete()
-                return Resultado.Error(Fallo.ESCRITURA)
-            }
-
-            handler.post { onProgreso(100) }
-            return if (abrirInstalador(context, destino)) Resultado.Instalando
-            else Resultado.Error(Fallo.INSTALADOR)
-        } finally {
-            conexion.disconnect()
-            if (temporal.exists()) temporal.delete()
-        }
-    }
-
-    private fun abrirInstalador(context: Context, archivo: File): Boolean {
-        val uri = try {
-            FileProvider.getUriForFile(context, context.packageName + ".archivos", archivo)
-        } catch (e: IllegalArgumentException) {
-            return false
-        }
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    /** Abre el navegador en la direccion del APK. Devuelve false si no hay ninguno. */
+    fun abrirDescarga(context: Context, url: String): Boolean {
+        if (url.isEmpty()) return false
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return try {
             context.startActivity(intent)
             true
-        } catch (e: ActivityNotFoundException) {
+        } catch (e: Exception) {
             false
         }
     }
 
-    /** Sha256 de un archivo, en minusculas. */
-    internal fun sha256(archivo: File): String {
+    /** Apunta que se mando al cliente a instalar esto, para comprobarlo al volver. */
+    fun recordar(context: Context, espera: Espera) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("paquete", espera.paquete)
+            .putString("version", espera.version)
+            .putLong("versionCode", espera.versionCode)
+            .putString("nombre", espera.nombre)
+            .apply()
+    }
+
+    /** Lo que se estaba esperando, o null. */
+    fun espera(context: Context): Espera? {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val paquete = prefs.getString("paquete", null) ?: return null
+        return Espera(
+            paquete = paquete,
+            version = prefs.getString("version", "").orEmpty(),
+            versionCode = prefs.getLong("versionCode", 0L),
+            nombre = prefs.getString("nombre", "").orEmpty()
+        )
+    }
+
+    /** Se acabo la espera: ya se dijo lo que habia. */
+    fun olvidar(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+    }
+
+    /**
+     * Mira lo que hay instalado y lo compara con lo que se esperaba.
+     *
+     * Primero la version: si sigue la vieja, o no hay nada, no se instalo. Solo despues se mira la
+     * firma, porque una app que no esta no tiene firma que mirar.
+     */
+    fun comprobar(context: Context, espera: Espera): Resultado {
+        val instalada = SuiteUpdates.versionInstalada(context.packageManager, espera.paquete)
+            ?: return Resultado.NO_INSTALADA
+        if (instalada < espera.versionCode) return Resultado.NO_INSTALADA
+        val huella = huellaFirma(context.packageManager, espera.paquete) ?: return Resultado.SIN_LEER
+        return if (huella == HUELLA_ARGI) Resultado.CORRECTA else Resultado.AJENA
+    }
+
+    /** El SHA-256 del certificado con el que esta firmada una app instalada, en minusculas. */
+    fun huellaFirma(pm: PackageManager, paquete: String): String? {
+        if (paquete.isEmpty()) return null
+        return try {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pm.getPackageInfo(paquete, PackageManager.GET_SIGNING_CERTIFICATES)
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(paquete, PackageManager.GET_SIGNATURES)
+            }
+            val firmas = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val firma = info.signingInfo ?: return null
+                if (firma.hasMultipleSigners()) firma.apkContentsSigners else firma.signingCertificateHistory
+            } else {
+                @Suppress("DEPRECATION")
+                info.signatures
+            }
+            val primera = firmas?.firstOrNull() ?: return null
+            val resumen = MessageDigest.getInstance("SHA-256").digest(primera.toByteArray())
+            resumen.joinToString("") { "%02x".format(it) }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** El sha256 de un archivo, en minusculas. Se usa en las pruebas. */
+    internal fun sha256(archivo: java.io.File): String {
         val resumen = MessageDigest.getInstance("SHA-256")
         archivo.inputStream().use { entrada ->
-            val trozo = ByteArray(TAMANO_TROZO)
+            val trozo = ByteArray(8192)
             while (true) {
-                val n = entrada.read(trozo)
-                if (n <= 0) break
-                resumen.update(trozo, 0, n)
+                val leidos = entrada.read(trozo)
+                if (leidos <= 0) break
+                resumen.update(trozo, 0, leidos)
             }
         }
         return resumen.digest().joinToString("") { "%02x".format(it) }

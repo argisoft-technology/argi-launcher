@@ -88,7 +88,7 @@ class MainActivity : BaseActivity() {
         super.onResume()
         // Si se habia empezado a actualizar la suite, se mira como quedo lo ultimo que se mando
         // al instalador: al volver del instalador es cuando se sabe si esa app quedo instalada.
-        if (Prefs.setupDone) retomarCola()
+        if (Prefs.setupDone) comprobarInstalacionPendiente()
         if (!Prefs.setupDone) return
         if (!::adapter.isInitialized) {
             buildUi()
@@ -596,7 +596,6 @@ class MainActivity : BaseActivity() {
         suiteCard.visibility = View.VISIBLE
         suiteCard.addView(makeSectionTitle(getString(R.string.section_suite), palette))
         suiteCard.addView(makeBody(getString(R.string.suite_explain), palette))
-        val puedeInstalar = SuiteInstaller.puedeInstalar(this)
         faltan.forEach { app ->
             val texto = if (app.ready) {
                 getString(R.string.suite_item, app.name, app.what)
@@ -614,70 +613,74 @@ class MainActivity : BaseActivity() {
                 suiteCard.addView(makeBody(getString(R.string.suite_version, app.version), palette))
             }
             if (!app.ready) return@forEach
-            if (!puedeInstalar) {
-                suiteCard.addView(
-                    makeButton(getString(R.string.suite_install_open_settings), palette) {
-                        abrirPermisoDeInstalacion()
-                    }
-                )
-                return@forEach
-            }
             suiteCard.addView(
                 makeButton(getString(R.string.suite_download, app.name), palette) {
-                    descargarEInstalar(app)
+                    descargar(app)
                 }
             )
         }
     }
 
-    /** Lleva a la pantalla del permiso de instalar apps, la de este mismo lanzador. */
-    private fun abrirPermisoDeInstalacion() {
-        if (!SuiteInstaller.abrirAjustesDeInstalacion(this)) {
-            announce(getString(R.string.suite_install_settings_missing))
+    /**
+     * Manda al cliente al navegador para que se descargue e instale la app.
+     *
+     * Se dice lo que va a pasar antes de que pase: que se abre el navegador, que hay que aceptar
+     * la descarga y confirmar la instalacion alli. Al volver, el lanzador comprueba lo instalado.
+     */
+    private fun descargar(app: SuiteApps.App) {
+        announce(getString(R.string.suite_open_browser, app.name))
+        SuiteInstaller.recordar(
+            this,
+            SuiteInstaller.Espera(
+                paquete = app.packageName,
+                version = app.version,
+                versionCode = 0L,
+                nombre = app.name
+            )
+        )
+        if (!SuiteInstaller.abrirDescarga(this, app.url)) {
+            SuiteInstaller.olvidar(this)
+            announce(getString(R.string.suite_no_browser, app.name))
         }
     }
 
     /**
-     * Descarga la app, la comprueba y abre el instalador. Todo se dice en voz alta: el progreso
-     * sin pasarse, y al final lo que ha pasado, tanto si va bien como si no.
+     * Al volver al lanzador se mira lo que quedo instalado.
+     *
+     * Distingue tres cosas, y no son lo mismo: que no lo instalara (se dice sin dramatismo y se
+     * puede volver a intentar), que instalara lo nuestro (se dice y se sigue), y que haya algo
+     * instalado con ese nombre que no firmamos nosotros, que es serio y se dice como tal.
      */
-    private fun descargarEInstalar(app: SuiteApps.App) {
-        announce(getString(R.string.suite_downloading, app.name))
-        SuiteInstaller.descargarEInstalar(
-            this,
-            app,
-            onProgreso = { progreso ->
-                if (progreso in 1..99 && progreso % 25 == 0) {
-                    announce(getString(R.string.suite_download_progress, app.name, progreso))
-                }
-            },
-            onFin = { resultado ->
-                when (resultado) {
-                    is SuiteInstaller.Resultado.Instalando ->
-                        announce(getString(R.string.suite_download_done, app.name))
-
-                    is SuiteInstaller.Resultado.Error -> {
-                        when (resultado.fallo) {
-                            SuiteInstaller.Fallo.SHA ->
-                                announce(getString(R.string.suite_download_sha, app.name))
-
-                            SuiteInstaller.Fallo.SIN_PERMISO -> {
-                                announce(getString(R.string.suite_install_no_permission))
-                                abrirPermisoDeInstalacion()
-                            }
-
-                            SuiteInstaller.Fallo.INSTALADOR ->
-                                announce(getString(R.string.suite_install_no_installer))
-
-                            else ->
-                                announce(getString(R.string.suite_download_failed, app.name))
-                        }
-                        // La seccion se vuelve a dibujar: si ya se instalo, desaparece sola.
-                        updateSuiteCard()
-                    }
+    private fun comprobarInstalacionPendiente() {
+        val espera = SuiteInstaller.espera(this) ?: return
+        SuiteInstaller.olvidar(this)
+        val resultado = SuiteInstaller.comprobar(this, espera)
+        val enCola = SuiteUpdateQueue.hayPendiente(this)
+        when (resultado) {
+            SuiteInstaller.Resultado.CORRECTA -> {
+                announce(getString(R.string.suite_installed_ok, espera.nombre))
+                updateSuiteCard()
+                if (enCola) {
+                    SuiteUpdateQueue.avanzar(this)
+                    siguienteDeLaCola()
                 }
             }
-        )
+            SuiteInstaller.Resultado.NO_INSTALADA -> {
+                announce(getString(R.string.suite_installed_none, espera.nombre))
+                if (enCola) {
+                    // No se sigue con las demas: si esta no se instalo, lo demas tampoco.
+                    SuiteUpdateQueue.terminar(this)
+                }
+            }
+            SuiteInstaller.Resultado.AJENA -> {
+                announce(getString(R.string.suite_installed_foreign, espera.nombre))
+                SuiteUpdateQueue.terminar(this)
+            }
+            SuiteInstaller.Resultado.SIN_LEER -> {
+                announce(getString(R.string.suite_installed_unread, espera.nombre))
+                SuiteUpdateQueue.terminar(this)
+            }
+        }
     }
 
     /**
@@ -730,16 +733,18 @@ class MainActivity : BaseActivity() {
                     return@runOnUiThread
                 }
                 SuiteUpdateQueue.empezar(this, atrasadas.map { it.remoto }, lanzador)
-                instalarSiguienteDeLaCola()
+                siguienteDeLaCola()
             }
         }.start()
     }
 
     /**
-     * Instala el siguiente de la cola. El lanzador va el ultimo y se avisa de que la app se va a
-     * cerrar, porque al instalarse a si mismo el telefono la mata.
+     * Manda al cliente al navegador para instalar el siguiente de la cola, de uno en uno.
+     *
+     * El lanzador va el ultimo: al instalarse a si mismo el telefono lo cierra, y asi lo anterior
+     * ya esta hecho cuando eso pasa.
      */
-    private fun instalarSiguienteDeLaCola() {
+    private fun siguienteDeLaCola() {
         val revision = SuiteUpdateQueue.revisar(this)
         if (revision.paso == SuiteUpdateQueue.Paso.NADA) {
             SuiteUpdateQueue.terminar(this)
@@ -748,11 +753,6 @@ class MainActivity : BaseActivity() {
             return
         }
         val item = revision.item ?: return
-        if (!SuiteInstaller.puedeInstalar(this)) {
-            announce(getString(R.string.suite_install_no_permission))
-            abrirPermisoDeInstalacion()
-            return
-        }
         val nombre = nombreDe(item)
         if (item.esLanzador) {
             announce(getString(R.string.update_launcher_last))
@@ -760,67 +760,20 @@ class MainActivity : BaseActivity() {
             val (van, total) = SuiteUpdateQueue.cuenta(this)
             announce(getString(R.string.update_progress, nombre, van, total))
         }
-        val app = SuiteApps.App(
-            id = item.id,
-            name = nombre,
-            what = "",
-            packageName = item.paquete,
-            version = item.version,
-            url = item.url,
-            sha256 = item.sha256
-        )
-        SuiteInstaller.descargarEInstalar(
+        announce(getString(R.string.suite_open_browser, nombre))
+        SuiteInstaller.recordar(
             this,
-            app,
-            onProgreso = { progreso ->
-                if (progreso in 1..99 && progreso % 25 == 0) {
-                    announce(getString(R.string.suite_download_progress, nombre, progreso))
-                }
-            },
-            onFin = { resultado ->
-                when (resultado) {
-                    is SuiteInstaller.Resultado.Instalando -> SuiteUpdateQueue.marcarLanzado(this)
-                    is SuiteInstaller.Resultado.Error -> {
-                        when (resultado.fallo) {
-                            SuiteInstaller.Fallo.SHA ->
-                                announce(getString(R.string.suite_download_sha, nombre))
-
-                            SuiteInstaller.Fallo.SIN_PERMISO -> {
-                                announce(getString(R.string.suite_install_no_permission))
-                                abrirPermisoDeInstalacion()
-                            }
-
-                            SuiteInstaller.Fallo.INSTALADOR ->
-                                announce(getString(R.string.suite_install_no_installer))
-
-                            else -> announce(getString(R.string.suite_download_failed, nombre))
-                        }
-                        SuiteUpdateQueue.terminar(this)
-                    }
-                }
-            }
+            SuiteInstaller.Espera(
+                paquete = item.paquete,
+                version = item.version,
+                versionCode = item.versionCode,
+                nombre = nombre
+            )
         )
-    }
-
-    /**
-     * Al volver a la app se mira como quedo lo que se habia mandado al instalador: si esa app ya
-     * quedo instalada se sigue con la siguiente, y si no, se dice y se deja la cola.
-     */
-    private fun retomarCola() {
-        val revision = SuiteUpdateQueue.revisar(this)
-        when (revision.paso) {
-            SuiteUpdateQueue.Paso.NADA -> return
-            SuiteUpdateQueue.Paso.ESPERANDO -> {
-                val item = revision.item ?: return
-                if (revision.instalada) {
-                    SuiteUpdateQueue.avanzar(this)
-                    instalarSiguienteDeLaCola()
-                } else {
-                    announce(getString(R.string.update_cancelled, nombreDe(item)))
-                    SuiteUpdateQueue.terminar(this)
-                }
-            }
-            SuiteUpdateQueue.Paso.SIGUIENTE -> instalarSiguienteDeLaCola()
+        if (!SuiteInstaller.abrirDescarga(this, item.url)) {
+            SuiteInstaller.olvidar(this)
+            announce(getString(R.string.suite_no_browser, nombre))
+            SuiteUpdateQueue.terminar(this)
         }
     }
 

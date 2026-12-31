@@ -244,23 +244,8 @@
     <string name="suite_alarm_name">Argi Alarm</string>
     <string name="suite_alarm_what">Alarmas, temporizador y cronómetro</string>
     <string name="suite_version">versión %1$s</string>
-    <string name="suite_downloading">Descargando %1$s.</string>
-    <string name="suite_download_progress">%1$s: %2$d por ciento.</string>
-    <string name="suite_download_done">%1$s descargada y comprobada. Abriendo el instalador.</string>
-    <string name="suite_download_failed">No se pudo descargar %1$s. Se puede volver a intentar.</string>
-    <string name="suite_download_sha">Lo que se descargó de %1$s no es lo esperado. Se ha borrado y no se instala.</string>
-    <string name="suite_install_no_permission">Falta el permiso para instalar aplicaciones. Se abre en los ajustes y se vuelve.</string>
-    <string name="suite_install_open_settings">Abrir el permiso para instalar aplicaciones</string>
-    <string name="suite_install_settings_missing">Este teléfono no tiene esa pantalla de ajustes.</string>
-    <string name="suite_install_no_installer">No se encontró el instalador de aplicaciones en este telefono.</string>
 
     <!-- Asistente: paso del permiso para instalar aplicaciones. -->
-    <string name="setup_install_title">Instalar las demás aplicaciones de Argi Suite</string>
-    <string name="setup_install_body">El lanzador puede descargar e instalar las demás aplicaciones de Argi Suite sin que usted salga al navegador. Para eso Android necesita que usted lo permita una vez, en los ajustes del teléfono.</string>
-    <string name="setup_install_button">Abrir el permiso para instalar aplicaciones</string>
-    <string name="setup_install_done">Permiso concedido. El lanzador ya puede instalar las demás aplicaciones de Argi Suite.</string>
-    <string name="setup_install_missing">Todavía no está concedido. Sin este permiso el lanzador no podrá instalar las demás aplicaciones de Argi Suite, y habrá que instalarlas de otra forma. Puede seguir y concederlo más adelante.</string>
-    <string name="setup_install_missing_settings">Todavía no está concedido, y este teléfono no tiene la pantalla de ese permiso. El lanzador no podrá instalar las demás aplicaciones de Argi Suite.</string>
     <string name="section_update">Actualizar la suite</string>
     <string name="update_explain">Cuando hay una versión nueva de las aplicaciones de Argi Suite, aquí se pueden actualizar todas de una vez.</string>
     <string name="update_button">Buscar actualizaciones</string>
@@ -289,4 +274,10 @@
         <item quantity="one">%d minuto</item>
         <item quantity="other">%d minutos</item>
     </plurals>
+
+    <string name="suite_open_browser">Se va a abrir el navegador para descargar %1$s. Allí acepta la descarga y confirma la instalación. Al volver aquí, comprobaré qué se instaló.</string>
+    <string name="suite_installed_ok">%1$s está instalada y es nuestra. Puedes usarla.</string>
+    <string name="suite_installed_none">%1$s no se instaló. No pasa nada: puedes volver a intentarlo cuando quieras.</string>
+    <string name="suite_installed_foreign">Cuidado. Lo que está instalado como %1$s no es una aplicación de Argi. No la uses y desinstálala.</string>
+    <string name="suite_installed_unread">No pude comprobar qué se instaló como %1$s.</string>
 </resources>

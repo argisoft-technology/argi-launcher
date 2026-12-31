@@ -4,11 +4,6 @@
     <!-- Para descargar las apps de la suite desde sus direcciones publicas. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Para instalar las apps de la suite que el lanzador mismo descarga, sin que el cliente
-         tenga que pasar por el navegador. El usuario lo concede a mano en los ajustes del
-         telefono: el asistente lo pide y lo explica, pero no se puede conceder por codigo. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
     <queries>
         <!-- Las apps de la suite, por nombre: hace falta para poder leer su firma una vez
              instaladas y comprobar que son las nuestras. -->
@@ -99,15 +94,7 @@
 
         <!-- Lo unico que se comparte con el instalador del sistema: la carpeta donde el lanzador
              deja los APK de la suite que ha descargado y comprobado. -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.archivos"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
+
 
     </application>
 </manifest>

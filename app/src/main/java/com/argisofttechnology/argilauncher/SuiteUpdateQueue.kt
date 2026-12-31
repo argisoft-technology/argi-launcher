@@ -34,20 +34,17 @@ object SuiteUpdateQueue {
         val esLanzador: Boolean
     )
 
-    /** Lo que hay que hacer al volver del instalador. */
+    /** Lo que hay que hacer ahora. */
     enum class Paso {
         /** No hay ninguna actualizacion empezada. */
         NADA,
 
-        /** Hay una app lanzada al instalador y hay que mirar si quedo instalada. */
-        ESPERANDO,
-
-        /** Quedan apps por instalar y ninguna esta en el instalador. */
+        /** Queda una app por mandar al navegador. */
         SIGUIENTE
     }
 
-    /** Lo que se encontro al volver. */
-    data class Revision(val paso: Paso, val item: Item?, val instalada: Boolean)
+    /** Lo que toca ahora. */
+    data class Revision(val paso: Paso, val item: Item?)
 
     fun hayPendiente(context: Context): Boolean = leer(context).isNotEmpty() && indice(context) < leer(context).size
 
@@ -81,7 +78,6 @@ object SuiteUpdateQueue {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("cola", lista.toString())
             .putInt("indice", 0)
-            .putBoolean("lanzado", false)
             .apply()
     }
 
@@ -89,19 +85,8 @@ object SuiteUpdateQueue {
     fun revisar(context: Context): Revision {
         val cola = leer(context)
         val i = indice(context)
-        if (cola.isEmpty() || i >= cola.size) return Revision(Paso.NADA, null, false)
-        val item = cola[i]
-        if (!lanzado(context)) return Revision(Paso.SIGUIENTE, item, false)
-        // Se lanzo el instalador de este item: miramos si quedo instalada la version nueva.
-        val instalada = SuiteUpdates.versionInstalada(context.packageManager, item.paquete) ?: 0L
-        return Revision(Paso.ESPERANDO, item, instalada >= item.versionCode)
-    }
-
-    /** Apunta que este item ya se mando al instalador. */
-    fun marcarLanzado(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean("lanzado", true)
-            .apply()
+        if (cola.isEmpty() || i >= cola.size) return Revision(Paso.NADA, null)
+        return Revision(Paso.SIGUIENTE, cola[i])
     }
 
     /** Pasa al siguiente de la cola. */
@@ -109,7 +94,6 @@ object SuiteUpdateQueue {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.edit()
             .putInt("indice", prefs.getInt("indice", 0) + 1)
-            .putBoolean("lanzado", false)
             .apply()
     }
 
@@ -118,7 +102,6 @@ object SuiteUpdateQueue {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("cola", "[]")
             .putInt("indice", 0)
-            .putBoolean("lanzado", false)
             .apply()
     }
 
@@ -130,9 +113,6 @@ object SuiteUpdateQueue {
 
     private fun indice(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("indice", 0)
-
-    private fun lanzado(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("lanzado", false)
 
     private fun leer(context: Context): List<Item> {
         val texto = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("cola", null) ?: return emptyList()

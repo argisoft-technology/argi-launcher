@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-  Lo unico que el lanzador comparte con el instalador del sistema: la carpeta donde deja los APK
-  de la suite que ha descargado. El resto del almacenamiento de la app no se expone.
--->
-<paths>
-    <files-path name="suite" path="suite/" />
-</paths>
